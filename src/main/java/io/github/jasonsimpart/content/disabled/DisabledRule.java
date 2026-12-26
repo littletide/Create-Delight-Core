@@ -20,7 +20,6 @@ import net.minecraft.world.level.block.state.properties.Property;
 import net.minecraft.core.component.DataComponents;
 
 import java.util.EnumSet;
-import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Optional;
 import java.util.regex.Pattern;
@@ -33,7 +32,9 @@ public final class DisabledRule {
     private final Pattern regex;
     private final Map<String, String> stateProperties;
     private final CompoundTag partialNbt;
-    private final EnumSet<DisablePolicy> policies;
+    // 位掩码代替每次查询都 EnumSet.copyOf / 构造默认集合：0 表示“未显式指定策略，使用目标默认策略”
+    private final int defaultPolicyMask;
+    private int explicitPolicyMask;
     private BlockState replacement;
 
     public DisabledRule(
@@ -52,27 +53,68 @@ public final class DisabledRule {
         this.regex = regex;
         this.stateProperties = stateProperties == null ? Map.of() : Map.copyOf(stateProperties);
         this.partialNbt = partialNbt == null ? null : partialNbt.copy();
-        this.policies = EnumSet.noneOf(DisablePolicy.class);
+        this.defaultPolicyMask = defaultPolicyMask(target);
     }
 
     public DisabledRuleTarget target() {
         return target;
     }
 
-    public EnumSet<DisablePolicy> policies() {
-        if (!policies.isEmpty()) {
-            return EnumSet.copyOf(policies);
-        }
+    public boolean hasPartialNbt() {
+        return partialNbt != null;
+    }
 
+    public EnumSet<DisablePolicy> policies() {
+        int mask = activePolicyMask();
+        EnumSet<DisablePolicy> result = EnumSet.noneOf(DisablePolicy.class);
+        for (DisablePolicy policy : DisablePolicy.values()) {
+            if ((mask & (1 << policy.ordinal())) != 0) {
+                result.add(policy);
+            }
+        }
+        return result;
+    }
+
+    public DisabledRule policy(DisablePolicy policy) {
+        explicitPolicyMask |= 1 << policy.ordinal();
+        if (target == DisabledRuleTarget.BLOCK && replacement != null && policy != DisablePolicy.REPLACE_BLOCK) {
+            explicitPolicyMask |= 1 << DisablePolicy.REPLACE_BLOCK.ordinal();
+        }
+        DisabledContentManager.markDirty();
+        return this;
+    }
+
+    public DisabledRule replacement(BlockState replacement) {
+        this.replacement = replacement;
+        if (explicitPolicyMask != 0) {
+            explicitPolicyMask |= 1 << DisablePolicy.REPLACE_BLOCK.ordinal();
+        }
+        DisabledContentManager.markDirty();
+        return this;
+    }
+
+    public BlockState replacement() {
+        return replacement;
+    }
+
+    public boolean hasPolicy(DisablePolicy policy) {
+        return (activePolicyMask() & (1 << policy.ordinal())) != 0;
+    }
+
+    private int activePolicyMask() {
+        return explicitPolicyMask != 0 ? explicitPolicyMask : defaultPolicyMask;
+    }
+
+    private static int defaultPolicyMask(DisabledRuleTarget target) {
         return switch (target) {
-            case ITEM -> EnumSet.of(
+            case ITEM -> maskOf(
                     DisablePolicy.REMOVE_RECIPES,
                     DisablePolicy.HIDE_CREATIVE,
                     DisablePolicy.BLOCK_USE,
                     DisablePolicy.BLOCK_ATTACK,
                     DisablePolicy.BLOCK_EQUIP
             );
-            case BLOCK -> EnumSet.of(
+            case BLOCK -> maskOf(
                     DisablePolicy.REMOVE_RECIPES,
                     DisablePolicy.HIDE_CREATIVE,
                     DisablePolicy.BLOCK_USE,
@@ -82,28 +124,12 @@ public final class DisabledRule {
         };
     }
 
-    public DisabledRule policy(DisablePolicy policy) {
-        policies.add(policy);
-        if (target == DisabledRuleTarget.BLOCK && replacement != null && policy != DisablePolicy.REPLACE_BLOCK) {
-            policies.add(DisablePolicy.REPLACE_BLOCK);
+    private static int maskOf(DisablePolicy... policies) {
+        int mask = 0;
+        for (DisablePolicy policy : policies) {
+            mask |= 1 << policy.ordinal();
         }
-        return this;
-    }
-
-    public DisabledRule replacement(BlockState replacement) {
-        this.replacement = replacement;
-        if (!policies.isEmpty()) {
-            policies.add(DisablePolicy.REPLACE_BLOCK);
-        }
-        return this;
-    }
-
-    public BlockState replacement() {
-        return replacement;
-    }
-
-    public boolean hasPolicy(DisablePolicy policy) {
-        return policies().contains(policy);
+        return mask;
     }
 
     public boolean matchesRecipeString(String value) {
@@ -209,13 +235,9 @@ public final class DisabledRule {
             return true;
         }
 
-        Map<String, Property<?>> properties = new LinkedHashMap<>();
-        for (Property<?> property : state.getProperties()) {
-            properties.put(property.getName(), property);
-        }
-
+        var definition = state.getBlock().getStateDefinition();
         for (Map.Entry<String, String> entry : stateProperties.entrySet()) {
-            Property<?> property = properties.get(entry.getKey());
+            Property<?> property = definition.getProperty(entry.getKey());
             if (property == null) {
                 return false;
             }

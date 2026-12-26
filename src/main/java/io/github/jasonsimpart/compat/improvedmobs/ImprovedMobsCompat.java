@@ -25,6 +25,12 @@ public final class ImprovedMobsCompat {
         NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerRespawnEvent event) -> {
             if (event.getEntity() instanceof ServerPlayer player) sync(player);
         });
+        NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedInEvent event) -> {
+            if (event.getEntity() instanceof ServerPlayer player) sync(player);
+        });
+        NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.tick.PlayerTickEvent.Post event) -> {
+            if (event.getEntity() instanceof ServerPlayer player && player.tickCount % 40 == 0) sync(player);
+        });
     }
 
     public static double difficulty(ServerPlayer player) {
@@ -50,6 +56,8 @@ public final class ImprovedMobsCompat {
         io.github.flemmli97.improvedmobs.platform.CrossPlatformStuff.INSTANCE.sendClientboundPacket(
                 io.github.flemmli97.improvedmobs.common.network.PacketHandler.createDifficultyPacket(
                         io.github.flemmli97.improvedmobs.common.difficulty.DifficultyData.get(player.server), player), player);
+        net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(
+                player, new io.github.jasonsimpart.network.SyncDifficultyPayload(difficulty(player)));
     }
 
     private static void migrateLegacyData(net.neoforged.neoforge.event.entity.EntityJoinLevelEvent event) {

@@ -298,6 +298,21 @@ public final class Config {
 
     public static final ModConfigSpec SPEC = BUILDER.build();
 
+    private static final ModConfigSpec.Builder CLIENT_BUILDER = new ModConfigSpec.Builder();
+
+    public static final ModConfigSpec.BooleanValue SHOW_DIFFICULTY_HUD = CLIENT_BUILDER
+            .comment(
+                    "是否在屏幕左侧显示难度名称与进度条。只影响客户端 HUD 显示，不影响实际难度。",
+                    "Show the difficulty tier name and progress bar on the left side of the screen. Client-side visual only."
+            )
+            .define("showDifficultyHud", true);
+
+    public static final ModConfigSpec CLIENT_SPEC = CLIENT_BUILDER.build();
+
+    public static boolean isDifficultyHudVisible() {
+        return !CLIENT_SPEC.isLoaded() || SHOW_DIFFICULTY_HUD.get();
+    }
+
     /**
      * 资源包列举发生得比 common 配置加载还早（初始 vanilla 资源重载在 Minecraft 构造里就跑），
      * 那时直接读 {@code BooleanValue#get()} 会抛 IllegalStateException。未加载时按默认值处理。

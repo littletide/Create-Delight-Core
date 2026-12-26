@@ -39,6 +39,8 @@ public final class ModNetwork {
                         SelectConfigurationModePayload::handle)
                 .playToClient(SyncHumidityRoomsPayload.TYPE, SyncHumidityRoomsPayload.STREAM_CODEC,
                         SyncHumidityRoomsPayload::handle)
+                .playToClient(SyncDifficultyPayload.TYPE, SyncDifficultyPayload.STREAM_CODEC,
+                        SyncDifficultyPayload::handle)
                 // 1.20.1 移植：订单系统
                 .playToServer(RequestOrderBoardPacket.TYPE, RequestOrderBoardPacket.STREAM_CODEC,
                         RequestOrderBoardPacket::handle)

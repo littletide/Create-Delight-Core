@@ -39,17 +39,24 @@ public final class ClientModEvents {
         modEventBus.addListener(ClientModEvents::registerItemDecorations);
         modEventBus.addListener(ClientModEvents::registerBlockEntityRenderers);
         modEventBus.addListener(ClientModEvents::registerMenuScreens);
+        modEventBus.addListener(ClientModEvents::registerGuiLayers);
         NeoForge.EVENT_BUS.addListener(QuickReloadKeyHandler::onKeyInput);
         DisabledCreativeTabsClient.register();
         ChainCasingInput.register();
         NeoForge.EVENT_BUS.addListener(MigrationTooltips::append);
         NeoForge.EVENT_BUS.addListener(PackItemTooltips::append);
+        // 原 client_scripts/tooltip/tavern_base_colors.js：酒馆调酒原料的颜色/品质 tooltip
+        if (OptionalMods.allLoaded(ModIds.KALEIDOSCOPE_TAVERN, ModIds.QUALITY_FOOD)) {
+            NeoForge.EVENT_BUS.addListener(
+                    io.github.jasonsimpart.client.kaleidoscopetavern.TavernIngredientTooltips::append);
+        }
         NeoForge.EVENT_BUS.addListener(PackInputHints::tick);
         NeoForge.EVENT_BUS.addListener(ConfigurationModuleClientEvents::onClientTick);
         NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent.LoggingIn event) ->
                 io.github.jasonsimpart.network.SyncFoodValuesPayload.clearClientValues());
         NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent.LoggingOut event) -> {
             io.github.jasonsimpart.network.SyncFoodValuesPayload.clearClientValues();
+            io.github.jasonsimpart.network.ClientDifficultyCache.clear();
             // 1.20.1 的 FuelCacheClientEvents：退出时清掉燃料缓存与护目镜倒计时，避免换服后显示旧数据。
             io.github.jasonsimpart.network.ClientFuelCache.COOLER_MAP.clear();
             io.github.jasonsimpart.network.ClientFuelCache.BURNER_MAP.clear();
@@ -86,6 +93,11 @@ public final class ClientModEvents {
                 io.github.jasonsimpart.content.order.board.OrderBoardScreen::new);
         event.register(io.github.jasonsimpart.registry.ModMenus.SUPPLY_COMMISSION_TABLE.get(),
                 io.github.jasonsimpart.content.order.supply.SupplyCommissionScreen::new);
+    }
+
+    private static void registerGuiLayers(net.neoforged.neoforge.client.event.RegisterGuiLayersEvent event) {
+        event.registerAbove(net.neoforged.neoforge.client.gui.VanillaGuiLayers.HOTBAR,
+                CreateDelightCore.id("difficulty_hud"), DifficultyHud::render);
     }
 
     /** 方块实体渲染器：1.20.1 用 Registrate 的 renderer/visual 声明，1.21.1 在这里集中注册。 */

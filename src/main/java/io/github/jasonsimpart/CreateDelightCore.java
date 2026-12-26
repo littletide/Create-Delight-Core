@@ -44,7 +44,8 @@ public class CreateDelightCore {
 
     public CreateDelightCore(IEventBus modEventBus, ModContainer modContainer) {
         modContainer.registerConfig(ModConfig.Type.COMMON, Config.SPEC);
-        LOGGER.info("Create Delight Core: constructor entered, common config registered.");
+        modContainer.registerConfig(ModConfig.Type.CLIENT, Config.CLIENT_SPEC);
+        LOGGER.info("Create Delight Core: constructor entered, common and client configs registered.");
 
         ModFluids.register(modEventBus);
         ModBlocks.register(modEventBus);
