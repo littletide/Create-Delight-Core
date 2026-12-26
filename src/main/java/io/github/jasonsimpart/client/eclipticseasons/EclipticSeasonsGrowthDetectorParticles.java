@@ -9,6 +9,7 @@ import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.common.NeoForge;
@@ -30,9 +31,10 @@ public final class EclipticSeasonsGrowthDetectorParticles {
     private static final int INTERVAL_TICKS = 60;
     private static final int HORIZONTAL_RADIUS = 5;
     private static final int VERTICAL_RADIUS = 2;
-    private static final int PARTICLE_COUNT = 4;
-    private static final int MAX_PARTICLE_BLOCKS = 32;
-    private static final int MAX_GROWTH_EVALUATIONS = 64;
+    // 与原 KubeJS 脚本保持一致：每块 20 颗 dust、散布 0.05、速度 0.1，且不限制提示块数/评估次数。
+    private static final int PARTICLE_COUNT = 20;
+    private static final double PARTICLE_SPREAD = 0.05D;
+    private static final double PARTICLE_SPEED = 0.1D;
     private static final float PARTICLE_SCALE = 1.0F;
     private static boolean growthChanceFailureLogged;
     private static boolean growthChanceUnavailable;
@@ -87,8 +89,6 @@ public final class EclipticSeasonsGrowthDetectorParticles {
         BlockPos playerPos = player.blockPosition();
         BlockPos min = playerPos.offset(-HORIZONTAL_RADIUS, -VERTICAL_RADIUS, -HORIZONTAL_RADIUS);
         BlockPos max = playerPos.offset(HORIZONTAL_RADIUS, VERTICAL_RADIUS, HORIZONTAL_RADIUS);
-        int particleBlocks = 0;
-        int growthEvaluations = 0;
         List<BlockPos> positions = new ArrayList<>();
         for (BlockPos pos : BlockPos.betweenClosed(min, max)) {
             positions.add(pos.immutable());
@@ -106,9 +106,6 @@ public final class EclipticSeasonsGrowthDetectorParticles {
                 }
             }
             if (hasEclipticSeasonsCropTag(state)) {
-                if (growthEvaluations++ >= MAX_GROWTH_EVALUATIONS) {
-                    break;
-                }
                 Float chance = growthChance(level, pos, state);
                 if (growthChanceUnavailable) {
                     break;
@@ -127,9 +124,6 @@ public final class EclipticSeasonsGrowthDetectorParticles {
                 }
                 failedGrowthPositions.remove(pos);
                 spawnGrowthChanceParticles(level, pos, chance);
-                if (++particleBlocks >= MAX_PARTICLE_BLOCKS) {
-                    break;
-                }
             }
         }
     }
@@ -139,10 +133,16 @@ public final class EclipticSeasonsGrowthDetectorParticles {
     }
 
     private static boolean hasEclipticSeasonsCropTag(BlockState state) {
-        return state.getBlock().builtInRegistryHolder()
+        Block block = state.getBlock();
+        if (block.builtInRegistryHolder()
                 .tags()
                 .anyMatch(tag -> ECLIPTIC_SEASONS_MODID.equals(tag.location().getNamespace())
-                        && tag.location().getPath().startsWith(ECLIPTIC_SEASONS_CROP_TAG_PREFIX));
+                        && tag.location().getPath().startsWith(ECLIPTIC_SEASONS_CROP_TAG_PREFIX))) {
+            return true;
+        }
+        // 与原 KubeJS 脚本保持一致：方块对应物品只要带任意 eclipticseasons 命名空间的物品标签也算候选。
+        return new ItemStack(block.asItem()).getTags()
+                .anyMatch(tag -> tag.location().getNamespace().startsWith(ECLIPTIC_SEASONS_MODID));
     }
 
     private static Float growthChance(ClientLevel level, BlockPos pos, BlockState state) {
@@ -193,15 +193,19 @@ public final class EclipticSeasonsGrowthDetectorParticles {
         }
 
         DustParticleOptions particles = new DustParticleOptions(new Vector3f(red, green, 0.0F), PARTICLE_SCALE);
+        // 复刻原 KJS 走 ServerLevel.sendParticles 的分布：位置高斯散布 0.05、速度高斯 0.1、每块 20 颗。
+        double centerX = pos.getX() + 0.5D;
+        double centerY = pos.getY() + 0.5D;
+        double centerZ = pos.getZ() + 0.5D;
         for (int i = 0; i < PARTICLE_COUNT; i++) {
             level.addParticle(
                     particles,
-                    pos.getX() + 0.5D,
-                    pos.getY() + 0.5D,
-                    pos.getZ() + 0.5D,
-                    (level.random.nextDouble() - 0.5D) * 0.1D,
-                    level.random.nextDouble() * -0.05D,
-                    (level.random.nextDouble() - 0.5D) * 0.1D
+                    centerX + level.random.nextGaussian() * PARTICLE_SPREAD,
+                    centerY + level.random.nextGaussian() * PARTICLE_SPREAD,
+                    centerZ + level.random.nextGaussian() * PARTICLE_SPREAD,
+                    level.random.nextGaussian() * PARTICLE_SPEED,
+                    level.random.nextGaussian() * PARTICLE_SPEED,
+                    level.random.nextGaussian() * PARTICLE_SPEED
             );
         }
     }
