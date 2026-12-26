@@ -2,8 +2,8 @@ package io.github.jasonsimpart.util;
 
 public final class ModIds {
     public static final String AE2 = "ae2";
-    public static final String ALEXSCAVES = "alexscavesup";
-    public static final String ALEXSMOBS = "alexsmobsup";
+    public static final String ALEXSCAVES = "alexscaves";
+    public static final String ALEXSMOBS = "alexsmobs";
     public static final String BAKERIES = "bakeries";
     public static final String BETTERCOMBAT = "bettercombat";
     public static final String BUTCHERCRAFT = "butchercraft";
@@ -18,6 +18,7 @@ public final class ModIds {
     public static final String ECLIPTIC_SEASONS = "eclipticseasons";
     public static final String EXTENDED_AE = "extendedae";
     public static final String FARMERSDELIGHT = "farmersdelight";
+    public static final String FARMERSRESPITE = "farmersrespite";
     public static final String FRUITS_DELIGHT = "fruitsdelight";
     public static final String FTB_RANKS = "ftbranks";
     public static final String ICE_AND_FIRE = "iceandfire";
@@ -58,6 +59,7 @@ public final class ModIds {
     public static final String FUNCTIONAL_STORAGE = "functionalstorage";
     public static final String IRONS_SPELLBOOKS = "irons_spellbooks";
     public static final String KALEIDOSCOPE_TAVERN = "kaleidoscope_tavern";
+    public static final String KALEIDOSCOPE_WORLD_LIQUOR = "kaleidoscope_world_liquor";
     public static final String MOONLIGHT = "moonlight";
     public static final String MORE_MOD_TETRA = "more_mod_tetra";
     public static final String MYNETHERSDELIGHT = "mynethersdelight";

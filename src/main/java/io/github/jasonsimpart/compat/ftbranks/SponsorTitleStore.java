@@ -79,13 +79,15 @@ final class SponsorTitleStore {
 
         try (var stream = SponsorTitleStore.class.getResourceAsStream(DEFAULT_RESOURCE)) {
             if (stream == null) {
-                throw new IOException("Missing built-in sponsor list: " + DEFAULT_RESOURCE);
+                CreateDelightCore.LOGGER.debug("No built-in sponsor list at {}; using empty list until remote sync",
+                        DEFAULT_RESOURCE);
+                return Map.of();
             }
             try (Reader reader = new java.io.InputStreamReader(stream, StandardCharsets.UTF_8)) {
                 return parse(reader);
             }
         } catch (IOException | JsonParseException exception) {
-            CreateDelightCore.LOGGER.error("Failed to load built-in sponsor list", exception);
+            CreateDelightCore.LOGGER.warn("Failed to load built-in sponsor list: {}", exception.getMessage());
             return Map.of();
         }
     }

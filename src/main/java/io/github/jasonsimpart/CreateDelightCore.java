@@ -73,6 +73,9 @@ public class CreateDelightCore {
         if (OptionalMods.isLoaded(ModIds.QUALITY_FOOD)) {
             io.github.jasonsimpart.compat.qualityfluids.QualityFluidComponents.register(modEventBus);
         }
+        if (OptionalMods.allLoaded(ModIds.KALEIDOSCOPE_TAVERN, ModIds.QUALITY_FOOD)) {
+            io.github.jasonsimpart.compat.kaleidoscopetavern.TavernSplash.register(modEventBus);
+        }
         io.github.jasonsimpart.content.order.OrderEvents.register(modEventBus);
         // FTB Ranks 的 API 类不能在不装该 mod 时被链接，统一走反射加载。
         if (OptionalMods.isLoaded(ModIds.FTB_RANKS)) {

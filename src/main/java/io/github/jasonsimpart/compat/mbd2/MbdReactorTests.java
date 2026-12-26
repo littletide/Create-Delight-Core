@@ -142,7 +142,7 @@ public final class MbdReactorTests {
                 MbdReactor.set(machine, "temperature", count == 2 ? 2501 : 298.15);
                 MbdReactor.set(machine, "degree_of_damage", count == 2 ? 0 : 100);
                 MbdReactor.updateTemperature(machine);
-                var explosions = helper.getLevel().getEntitiesOfClass(com.github.alexmodguy.alexscaves.server.entity.item.NuclearExplosionEntity.class,
+                var explosions = helper.getLevel().getEntitiesOfClass(com.alexscaves.server.entity.item.NuclearExplosionEntity.class,
                         new net.minecraft.world.phys.AABB(machine.getPos()).inflate(2));
                 helper.assertTrue(explosions.size() == 1, "Temperature or damage threshold creates one nuclear explosion");
                 helper.assertTrue(Math.abs(explosions.getFirst().getSize() - Math.sqrt(count / 9.0 + 1)) < 0.00001, "Nuclear explosion size scales with assembly count");
@@ -156,7 +156,7 @@ public final class MbdReactorTests {
                 machine.getRecipeLogic().setupRecipe(ongoing);
                 helper.assertTrue(machine.getMachineStateName().equals("working"), "Reactor must be working before destruction test");
                 helper.getLevel().destroyBlock(machine.getPos(), false);
-                var destructionExplosions = helper.getLevel().getEntitiesOfClass(com.github.alexmodguy.alexscaves.server.entity.item.NuclearExplosionEntity.class,
+                var destructionExplosions = helper.getLevel().getEntitiesOfClass(com.alexscaves.server.entity.item.NuclearExplosionEntity.class,
                         new net.minecraft.world.phys.AABB(machine.getPos()).inflate(2));
                 helper.assertTrue(destructionExplosions.size() == 1, "Removing working reactor triggers exactly one nuclear explosion");
                 destructionExplosions.forEach(net.minecraft.world.entity.Entity::discard);

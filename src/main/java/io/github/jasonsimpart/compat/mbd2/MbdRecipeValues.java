@@ -58,9 +58,11 @@ final class MbdRecipeValues {
             }
             if (!known) continue;
             // Only strictly lower positive integer values are queued, so even cycles converge.
+            // Some compat recipes keep a RecipeType instance that was never registered, so getKey() returns null.
             var type = BuiltInRegistries.RECIPE_TYPE.getKey(node.recipe.getType());
-            var multiplier = DATA.getAsJsonObject("recipe_multipliers").get(type.toString());
-            if (multiplier == null) multiplier = DATA.getAsJsonObject("recipe_multipliers").get(type.getPath());
+            var multipliers = DATA.getAsJsonObject("recipe_multipliers");
+            var multiplier = type == null ? null : multipliers.get(type.toString());
+            if (multiplier == null && type != null) multiplier = multipliers.get(type.getPath());
             cost *= multiplier == null ? DATA.get("multiplier").getAsDouble() : multiplier.getAsDouble();
             double unpriced = 0, consumed = 0;
             for (var output : node.outputs) {

@@ -5,7 +5,7 @@
   "ore_veins_enabled": false,
   "legacy_random_source": true,
   "default_block": {
-    "Name": "alexscavesup:galena"
+    "Name": "alexscaves:galena"
   },
   "default_fluid": {
     "Name": "minecraft:water",
@@ -136,7 +136,7 @@
         "then_run": {
           "type": "minecraft:block",
           "result_state": {
-            "Name": "alexscavesup:galena"
+            "Name": "alexscaves:galena"
           }
         }
       },
@@ -152,7 +152,7 @@
         "then_run": {
           "type": "minecraft:block",
           "result_state": {
-            "Name": "alexscavesup:galena"
+            "Name": "alexscaves:galena"
           }
         }
       }

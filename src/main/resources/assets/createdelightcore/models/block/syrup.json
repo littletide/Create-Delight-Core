@@ -2,8 +2,7 @@
   "textures": {
     "particle": "#top",
     "down": "#bottom",
-    "up": "#top",
-    "side": "#side"
+    "up": "#top"
   },
   "elements": [
     {   "from": [ 0, 0, 0 ],

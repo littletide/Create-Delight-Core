@@ -1,5 +1,6 @@
 {
-  "parent": "neoforge:item/bucket",
-  "loader": "neoforge:fluid_container",
-  "fluid": "createdelightcore:ice_lubricating_oil"
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "createdelightcore:item/ice_lubricating_oil_bucket"
+  }
 }

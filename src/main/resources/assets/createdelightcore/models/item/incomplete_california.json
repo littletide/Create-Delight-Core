@@ -1,10 +1,10 @@
-﻿{
+{
 	"format_version": "1.21.6",
 	"credit": "Made with Blockbench",
 	"textures": {
-		"3": "createdelightcore:item/empty_riceball",
-		"4": "minecraft:item/dried_kelp",
-		"particle": "minecraft:item/dried_kelp"
+		"3": "youkaishomecoming:block/table/rice",
+		"4": "youkaishomecoming:block/table/kelp",
+		"particle": "youkaishomecoming:block/table/kelp"
 	},
 	"elements": [
 		{
@@ -60,4 +60,3 @@
 		}
 	}
 }
-

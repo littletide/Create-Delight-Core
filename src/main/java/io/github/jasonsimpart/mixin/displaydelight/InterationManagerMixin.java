@@ -47,7 +47,7 @@ public class InterationManagerMixin {
             LevelData.set(world, rez.getBlockPos(), quality);
     }
 
-    @Inject(method = "tryPlaceItemOnPlate", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/item/ItemStack;is(Lnet/minecraft/world/item/Item;)Z", shift = At.Shift.AFTER))
+    @Inject(method = "tryPlaceItemOnPlate", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/item/ItemStack;is(Lnet/minecraft/world/item/Item;)Z", shift = At.Shift.AFTER), cancellable = true)
     private static void tryPlaceItemOnPlate$checkQuality(Player player, ServerLevel world, BlockHitResult rez, boolean isMainHand, CallbackInfoReturnable<Boolean> cir, @Local ItemStack handStack) {
         Quality blockQuality = LevelData.get(world, rez.getBlockPos()), itemQuality = QualityUtils.getQuality(handStack);
         if (!(blockQuality == itemQuality || (blockQuality == Quality.PLAYER_PLACED && itemQuality == Quality.NONE)))

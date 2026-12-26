@@ -1,3 +1,5 @@
 {
-  "values": []
+  "values": [
+    "createdelightcore:quality_harvest_calibrator_tier_1", "createdelightcore:quality_harvest_calibrator_tier_2", "createdelightcore:quality_harvest_calibrator_tier_3"
+  ]
 }

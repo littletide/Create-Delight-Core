@@ -1,0 +1,17 @@
+{
+  "type": "create:emptying",
+  "ingredients": [
+    {
+      "item": "createdelightcore:lush_confiture_jello_item"
+    }
+  ],
+  "results": [
+    {
+      "id": "minecraft:bowl"
+    },
+    {
+      "id": "createdelightcore:lush_confiture_jello",
+      "amount": 125
+    }
+  ]
+}

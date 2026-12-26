@@ -1172,7 +1172,7 @@
       {
         controller: 0b,
         facing: 2,
-        predicates: ["alexscavesup:siren_light"]
+        predicates: ["alexscaves:siren_light"]
       },
       {
         controller: 0b,
@@ -1470,13 +1470,13 @@
         },
         maxCount: -1
       },
-      "alexscavesup:siren_light": {
+      "alexscaves:siren_light": {
         type: "blocks",
         io: "BOTH",
         previewCount: -1,
         maxLayerCount: -1,
         minLayerCount: -1,
-        blocks: ["alexscavesup:siren_light"],
+        blocks: ["alexscaves:siren_light"],
         allowOpenUI: 1b,
         toolTips: [],
         nbt: {},
@@ -1544,13 +1544,13 @@
         },
         maxCount: -1
       },
-      "alexscavesup:nuclear_siren": {
+      "alexscaves:nuclear_siren": {
         type: "blocks",
         io: "BOTH",
         previewCount: -1,
         maxLayerCount: -1,
         minLayerCount: -1,
-        blocks: ["alexscavesup:nuclear_siren"],
+        blocks: ["alexscaves:nuclear_siren"],
         allowOpenUI: 1b,
         toolTips: [],
         nbt: {},

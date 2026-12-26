@@ -21,7 +21,7 @@ public final class TetraCombatCompat {
     private static final ItemEffect FIRE_RESTRAINT = effect("fire_dragon_restraint");
     private static final ItemEffect LIGHTNING_RESTRAINT = effect("lightning_dragon_restraint");
     private static final ResourceLocation FROZEN_STATUS = ResourceLocation.fromNamespaceAndPath("iceandfire", "frozen");
-    private static final ResourceLocation RADIATION_STATUS = ResourceLocation.fromNamespaceAndPath("alexscavesup", "irradiated");
+    private static final ResourceLocation RADIATION_STATUS = ResourceLocation.fromNamespaceAndPath("alexscaves", "irradiated");
 
     private TetraCombatCompat() {
     }

@@ -28,17 +28,6 @@ import java.util.List;
 
 @Mixin(value = BasinCategory.class, remap = false)
 public abstract class BasinCategoryMixin {
-    @org.spongepowered.asm.mixin.injection.Redirect(method = "setRecipe", at = @At(value = "INVOKE",
-            target = "Lcom/simibubi/create/content/processing/recipe/HeatCondition;testBlazeBurner(Lcom/simibubi/create/content/processing/burner/BlazeBurnerBlock$HeatLevel;)Z"),
-            // dg_js 的 BasinCategoryCompressionHeatJSMixin 也 Redirect 了同一个调用，同优先级下它会先占位，
-            // 我们的这条会被 skip。require = 0 让它"抢不到就算了"，否则整个 BasinCategory 类加载直接崩。
-            // 另注：Create 6 的 HeatCondition 只剩 NONE/HEATED/SUPERHEATED，没有 COOLED/FROZEN，
-            // 所以这条分支在当前版本本来就是惰性的（详见汇报里的"冷却热档缺失"）。
-            require = 0)
-    private boolean createdelightcore$hideHeatingCatalysts(HeatCondition heat, HeatLevel level) {
-        return io.github.jasonsimpart.content.cooler.CoolerHeat.isCooling(heat) || heat.testBlazeBurner(level);
-    }
-
     @Inject(method = "setRecipe", at = @At("TAIL"))
     private void createdelightcore$coolingCatalysts(IRecipeLayoutBuilder builder, BasinRecipe recipe,
                                                     IFocusGroup focuses, CallbackInfo ci) {

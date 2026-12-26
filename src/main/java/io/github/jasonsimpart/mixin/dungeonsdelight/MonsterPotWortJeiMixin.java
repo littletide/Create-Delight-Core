@@ -22,7 +22,7 @@ public abstract class MonsterPotWortJeiMixin {
                                                           @Local(argsOnly = true) RecipeHolder<MonsterPotRecipe> holder) {
         ItemStack[] stacks = original.call(ingredient);
         if (!io.github.jasonsimpart.util.RecipeIdentity.isRecipe(holder.value(),
-                ResourceLocation.fromNamespaceAndPath("createdelight", "alcohol_preparation/ghastly_spirits"))) return stacks;
+                ResourceLocation.fromNamespaceAndPath("createdelightcore", "alcohol_preparation/ghastly_spirits"))) return stacks;
         return Arrays.stream(stacks).map(stack -> stack.copyWithCount(4)).toArray(ItemStack[]::new);
     }
 }

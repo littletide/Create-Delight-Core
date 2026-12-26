@@ -121,6 +121,7 @@ public final class ModFluids {
     public static final SimpleFluid FIRE_DRAGON_BLOOD = textureFluid("fire_dragon_blood", 10);
     public static final SimpleFluid ICE_DRAGON_BLOOD = textureFluid("ice_dragon_blood", 10);
     public static final SimpleFluid LIGHTNING_DRAGON_BLOOD = textureFluid("lightning_dragon_blood", 10);
+    public static final SimpleFluid END_DRAGON_BLOOD = textureFluid("end_dragon_blood", 10);
 
     // 旧 Core molten/slime/radiation 流体。
     public static final SimpleFluid MOLTEN_ANDESITE = simpleLavaTexturedFluid("molten_andesite", 0x8C8C8C);
@@ -154,6 +155,7 @@ public final class ModFluids {
     public static final SimpleFluid VANILLA_SYRUP_FLUID = syrupFluid("vanilla_syrup");
     public static final SimpleFluid MINT_SYRUP_FLUID = syrupFluid("mint_syrup");
     public static final SimpleFluid BANANA_SYRUP_FLUID = syrupFluid("banana_syrup");
+    public static final SimpleFluid COCONUT_SYRUP_FLUID = syrupFluid("coconut_syrup");
     public static final SimpleFluid FILLING = stillOnlyRecipeFluid("filling");
 
     // 咖啡配方专用流体：水贴图染色，没有方块和桶。
@@ -278,6 +280,7 @@ public final class ModFluids {
             FIRE_DRAGON_BLOOD,
             ICE_DRAGON_BLOOD,
             LIGHTNING_DRAGON_BLOOD,
+            END_DRAGON_BLOOD,
             MOLTEN_ANDESITE,
             MOLTEN_AZURE_NEODYMIUM,
             MOLTEN_SCARLET_NEODYMIUM,
@@ -301,6 +304,7 @@ public final class ModFluids {
             VANILLA_SYRUP_FLUID,
             MINT_SYRUP_FLUID,
             BANANA_SYRUP_FLUID,
+            COCONUT_SYRUP_FLUID,
             FILLING,
             ESPRESSO_FLUID,
             AMERICANO_FLUID,

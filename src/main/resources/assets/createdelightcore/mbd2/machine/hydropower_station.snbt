@@ -343,7 +343,7 @@
       {
         controller: 0b,
         facing: 2,
-        predicates: ["alexscavesup:cinder_block_slab"]
+        predicates: ["alexscaves:cinder_block_slab"]
       },
       {
         controller: 0b,
@@ -353,12 +353,12 @@
       {
         controller: 0b,
         facing: 2,
-        predicates: ["alexscavesup:cinder_block_stairs", "new 1"]
+        predicates: ["alexscaves:cinder_block_stairs", "new 1"]
       },
       {
         controller: 0b,
         facing: 2,
-        predicates: ["alexscavesup:cinder_block"]
+        predicates: ["alexscaves:cinder_block"]
       },
       {
         controller: 0b,
@@ -383,7 +383,7 @@
       {
         controller: 0b,
         facing: 2,
-        predicates: ["alexscavesup:cinder_block_wall"]
+        predicates: ["alexscaves:cinder_block_wall"]
       },
       {
         controller: 0b,
@@ -456,13 +456,13 @@
         },
         maxCount: -1
       },
-      "alexscavesup:cinder_block_wall": {
+      "alexscaves:cinder_block_wall": {
         type: "blocks",
         io: "BOTH",
         previewCount: -1,
         maxLayerCount: -1,
         minLayerCount: -1,
-        blocks: ["alexscavesup:cinder_block_wall"],
+        blocks: ["alexscaves:cinder_block_wall"],
         allowOpenUI: 1b,
         toolTips: [],
         nbt: {},
@@ -475,13 +475,13 @@
         },
         maxCount: -1
       },
-      "alexscavesup:cinder_block_slab": {
+      "alexscaves:cinder_block_slab": {
         type: "blocks",
         io: "BOTH",
         previewCount: -1,
         maxLayerCount: -1,
         minLayerCount: -1,
-        blocks: ["alexscavesup:cinder_block_slab"],
+        blocks: ["alexscaves:cinder_block_slab"],
         allowOpenUI: 1b,
         toolTips: [],
         nbt: {},
@@ -513,13 +513,13 @@
         },
         maxCount: -1
       },
-      "alexscavesup:cinder_block": {
+      "alexscaves:cinder_block": {
         type: "blocks",
         io: "BOTH",
         previewCount: -1,
         maxLayerCount: -1,
         minLayerCount: -1,
-        blocks: ["alexscavesup:cinder_block"],
+        blocks: ["alexscaves:cinder_block"],
         allowOpenUI: 1b,
         toolTips: [],
         nbt: {},
@@ -595,7 +595,7 @@
         previewCount: -1,
         maxLayerCount: -1,
         minLayerCount: -1,
-        blocks: ["alexscavesup:cinder_block_stairs"],
+        blocks: ["alexscaves:cinder_block_stairs"],
         allowOpenUI: 1b,
         toolTips: [],
         nbt: {},
@@ -730,7 +730,7 @@
         },
         maxCount: -1
       },
-      "alexscavesup:cinder_block_stairs": {
+      "alexscaves:cinder_block_stairs": {
         type: "blockstates",
         io: "BOTH",
         previewCount: -1,
@@ -738,7 +738,7 @@
         minLayerCount: -1,
         states: [
           {
-            Name: "alexscavesup:cinder_block_stairs",
+            Name: "alexscaves:cinder_block_stairs",
             Properties: {
               waterlogged: "false",
               half: "bottom",

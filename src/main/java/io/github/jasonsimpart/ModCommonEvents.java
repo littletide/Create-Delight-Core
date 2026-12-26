@@ -75,6 +75,7 @@ public final class ModCommonEvents {
         }
         if (OptionalMods.isLoaded(ModIds.TETRA)) {
             TetraCombatCompat.register();
+            io.github.jasonsimpart.compat.tetra.TetraBlackKnightCompat.register();
         }
         if (OptionalMods.isLoaded(ModIds.ICE_AND_FIRE)) {
             DragonBloodCollectionCompat.register();

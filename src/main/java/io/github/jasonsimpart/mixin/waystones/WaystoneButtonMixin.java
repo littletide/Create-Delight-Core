@@ -76,7 +76,7 @@ public class WaystoneButtonMixin extends Button {
     }
 
     // 额外判断isRender
-    @Inject(method = "<init>", at = @At("TAIL"), remap = false, cancellable = true)
+    @Inject(method = "<init>", at = @At("TAIL"), remap = false)
     private void WaystoneButton(int x, int y, Waystone waystone, WarpRequirement requirement, OnPress pressable, CallbackInfo ci) {
 
         if (Config.ENABLE_WAYSTONES_MONEY_TELEPORT.get()) {
@@ -100,8 +100,6 @@ public class WaystoneButtonMixin extends Button {
             if (CreateDelightCore$distance > 5) {
                 CreateDelightCore$isRender = true;
             }
-
-            ci.cancel();
         }
     }
 

@@ -26,7 +26,7 @@ public abstract class MonsterPotWortMixin {
             return false;
         }
         var holder = pot.getLevel().getRecipeManager()
-                .byKey(ResourceLocation.fromNamespaceAndPath("createdelight", "alcohol_preparation/ghastly_spirits"))
+                .byKey(ResourceLocation.fromNamespaceAndPath("createdelightcore", "alcohol_preparation/ghastly_spirits"))
                 .orElse(null);
         return holder != null && holder.value() == recipe;
     }

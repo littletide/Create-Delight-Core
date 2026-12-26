@@ -56,6 +56,16 @@ public final class ModCreativeTabs {
         output.accept(ModItems.RAW_GHAST_CALAMARI);
         output.accept(ModItems.RAW_EMPANADA);
         output.accept(ModItems.RAW_CHEESE_PIZZA);
+        output.accept(ModBlocks.RAW_VEGETABLE_PIZZA.get());
+        output.accept(ModBlocks.VEGETABLE_PIZZA.get());
+        output.accept(ModBlocks.RAW_MEATLOVERS_PIZZA.get());
+        output.accept(ModBlocks.MEATLOVERS_PIZZA.get());
+        output.accept(ModBlocks.RAW_NETHER_PIZZA.get());
+        output.accept(ModBlocks.NETHER_PIZZA.get());
+        output.accept(ModItems.PIZZA_SLICE);
+        output.accept(ModItems.VEGETABLE_PIZZA_SLICE);
+        output.accept(ModItems.MEATLOVERS_PIZZA_SLICE);
+        output.accept(ModItems.NETHER_PIZZA_SLICE);
         output.accept(ModItems.OAT_BREAD);
         output.accept(ModItems.SALAMI);
         output.accept(ModItems.RAW_POTATO_PANCAKE);
@@ -74,6 +84,15 @@ public final class ModCreativeTabs {
         output.accept(ModItems.LUSH_CONFITURE_JELLO_ITEM);
         output.accept(ModItems.ENCHANTED_GOLDEN_ARBUTUS_BERRIES);
         ModItems.COOKIE_DOUGH_ITEMS.forEach(output::accept);
+    }).build());
+
+    // 杂项页：由 KubeJS 回调填充（灰棉种子、空气套装、订单等）。
+    public static final DeferredHolder<CreativeModeTab, CreativeModeTab> MISC = CREATIVE_TABS.register("misc", () -> CreativeModeTab.builder().title(Component.translatable("itemGroup.createdelightcore.misc")).withTabsBefore(FOOD.getKey()).icon(() -> ModItems.GRAYCOTTON_SEED.get().getDefaultInstance()).displayItems((parameters, output) -> {
+    }).build());
+
+    // Tetra 模块页。
+    public static final DeferredHolder<CreativeModeTab, CreativeModeTab> TETRA_MODUL = CREATIVE_TABS.register("tetra_modul", () -> CreativeModeTab.builder().title(Component.translatable("itemGroup.createdelightcore.tetra_modul")).withTabsBefore(MISC.getKey()).icon(() -> ModItems.PALE_STEEL_NEEDLE.get().getDefaultInstance()).displayItems((parameters, output) -> {
+        output.accept(ModItems.PALE_STEEL_NEEDLE);
     }).build());
 
     // 材料页：矿物、普通材料、工具、装备和非半成品杂项。
@@ -143,6 +162,10 @@ public final class ModCreativeTabs {
         output.accept(ModItems.CORN_FLOUR);
         output.accept(ModItems.WAFER_DOUGH);
         output.accept(ModItems.GUNCOTTON);
+        output.accept(ModItems.ADZUKI_BEANS_SEED);
+        output.accept(ModItems.GRAYCOTTON_SEED);
+        output.accept(ModItems.INCOMPLETE_BULLET);
+        output.accept(ModItems.ENCHANTED_GOLDEN_LUCUMA);
         output.accept(ModItems.OTHERWORLD_NOTE);
         output.accept(ModItems.UNIVERSAL_PRESS);
         output.accept(ModItems.ULTIMATE_UNIVERSAL_PRESS);
@@ -172,6 +195,10 @@ public final class ModCreativeTabs {
         output.accept(ModItems.UNOPENED_ORDER);
         output.accept(ModItems.ORDER_DELIVERER_ITEM);
         output.accept(ModItems.QUALITY_ABSORBER);
+        output.accept(ModItems.LIFE_MATTER);
+        output.accept(ModItems.QUALITY_HARVEST_CALIBRATOR_TIER_1);
+        output.accept(ModItems.QUALITY_HARVEST_CALIBRATOR_TIER_2);
+        output.accept(ModItems.QUALITY_HARVEST_CALIBRATOR_TIER_3);
         output.accept(ModItems.UNACTIVATED_CRYSTALLINE_FLOWER);
         output.accept(ModItems.DEBUG_RELOAD_TOOL);
         output.accept(ModItems.DEBUG_INFO_TOOL);
@@ -183,6 +210,13 @@ public final class ModCreativeTabs {
         output.accept(ModItems.STURDY_OXYGEN_TANK);
         output.accept(ModItems.DREAD_HEART);
         output.accept(ModItems.DREAD_UPGRADE_SMITHING_TEMPLATE);
+          output.accept(ModItems.DARK_FLAME_INGOT);
+          output.accept(ModItems.RAGE_SOUL_INGOT);
+          output.accept(ModItems.SUN_LIGHT_INGOT);
+          output.accept(ModItems.GHOSTSTEEL_INGOT);
+          output.accept(ModItems.FROST_TOOTH_INGOT);
+          output.accept(ModItems.DRAGON_FIRE_INGOT);
+          output.accept(ModItems.END_DRAGON_INGOT);
         output.accept(ModItems.DEVIL_EYE);
         output.accept(ModItems.DEMONIC_CODEX);
         output.accept(ModItems.BLEAK_ELECTRON_TUBE);

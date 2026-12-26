@@ -6,6 +6,7 @@ import mezz.jei.api.recipe.RecipeType;
 import mezz.jei.api.registration.IRecipeRegistration;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.crafting.Recipe;
+import net.minecraft.world.item.crafting.RecipeHolder;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -25,11 +26,11 @@ public abstract class CreateRecipeCategoryMixin<T extends Recipe<?>> {
 
     @Shadow
     @Final
-    protected RecipeType<T> type;
+    protected RecipeType<RecipeHolder<T>> type;
 
     @Shadow
     @Final
-    private Supplier<List<T>> recipes;
+    private Supplier<List<RecipeHolder<T>>> recipes;
 
     @Inject(method = "registerRecipes", at = @At("HEAD"), cancellable = true)
     private void createdelightcore$filterBlockedPolishingRecipesInJei(IRecipeRegistration registration, CallbackInfo ci) {
@@ -41,15 +42,15 @@ public abstract class CreateRecipeCategoryMixin<T extends Recipe<?>> {
         if (blocked == null || blocked.isEmpty())
             return;
 
-        List<T> original = recipes.get();
+        List<RecipeHolder<T>> original = recipes.get();
         if (original == null || original.isEmpty())
             return;
 
-        List<T> filtered = new ArrayList<>(original.size());
-        for (T recipe : original) {
-            ResourceLocation id = io.github.jasonsimpart.util.RecipeIdentity.idOf(recipe);
+        List<RecipeHolder<T>> filtered = new ArrayList<>(original.size());
+        for (RecipeHolder<T> holder : original) {
+            ResourceLocation id = io.github.jasonsimpart.util.RecipeIdentity.idOf(holder.value());
             if (id == null || !blocked.contains(id.toString()))
-                filtered.add(recipe);
+                filtered.add(holder);
         }
 
         if (filtered.size() != original.size()) {

@@ -29,7 +29,7 @@ import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 
 /** 0488 pipe editing and Alt chain casing, with no KubeJS/client-script dependency. */
 public final class BasicInteractions {
-    private static final String FEEDBACK_URL = "https://cdpr.jsi-team.com/feedback/";
+    private static final String FEEDBACK_URL = "https://qm.qq.com/q/XDRxdaXVim";
     private static final ThreadLocal<Boolean> CHECKING_PERMISSION = ThreadLocal.withInitial(() -> false);
     private BasicInteractions() {}
 

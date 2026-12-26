@@ -30,7 +30,7 @@ public final class PackBlockInteractions {
         var blockId = BuiltInRegistries.BLOCK.getKey(state.getBlock());
         if (blockId.equals(ResourceLocation.parse("createdelightcore:fragment_of_border"))
                 && held.is(state.getBlock().asItem())) {
-            var type = BuiltInRegistries.ENTITY_TYPE.getOptional(ResourceLocation.parse("alexsmobsup:farseer"));
+            var type = BuiltInRegistries.ENTITY_TYPE.getOptional(ResourceLocation.parse("alexsmobs:farseer"));
             if (type.isEmpty()) return;
             if (!level.isClientSide()) {
                 var entity = type.get().create(level);
@@ -45,7 +45,7 @@ public final class PackBlockInteractions {
                 held.shrink(1);
             }
             success(event);
-        } else if (blockId.equals(ResourceLocation.parse("alexsmobsup:capsid"))) {
+        } else if (blockId.equals(ResourceLocation.parse("alexsmobs:capsid"))) {
             var blockEntity = level.getBlockEntity(pos);
             if (blockEntity == null) return;
             var items = blockEntity.saveWithoutMetadata(level.registryAccess()).getList("Items", Tag.TAG_COMPOUND);

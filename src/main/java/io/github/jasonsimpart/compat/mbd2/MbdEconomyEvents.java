@@ -33,10 +33,17 @@ final class MbdEconomyEvents {
     }
     private static void started(ServerStartedEvent event) {
         auctionDayTime = Long.MIN_VALUE;
-        MbdRecipeValues.rebuild(event.getServer());
+        rebuildGuarded(event.getServer());
+    }
+    private static void rebuildGuarded(net.minecraft.server.MinecraftServer server) {
+        try {
+            MbdRecipeValues.rebuild(server);
+        } catch (RuntimeException exception) {
+            io.github.jasonsimpart.CreateDelightCore.LOGGER.error("Failed to rebuild MBD food values, keeping the previous table", exception);
+        }
     }
     private static void sync(OnDatapackSyncEvent event) {
-        if (event.getPlayer() == null) MbdRecipeValues.rebuild(event.getPlayerList().getServer());
+        if (event.getPlayer() == null) rebuildGuarded(event.getPlayerList().getServer());
         var payload = MbdRecipeValues.snapshot();
         event.getRelevantPlayers().forEach(player -> net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(player, payload));
     }

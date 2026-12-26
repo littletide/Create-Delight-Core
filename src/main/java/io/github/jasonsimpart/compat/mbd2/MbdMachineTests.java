@@ -14,6 +14,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Blocks;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+import net.neoforged.neoforge.items.ItemHandlerHelper;
 import io.github.jasonsimpart.util.ModIds;
 
 /** Integration checks against a fixture exported independently from the old editor grid. */
@@ -38,6 +39,56 @@ public final class MbdMachineTests {
     @GameTest(template = "mbd_alloy", templateNamespace = "createdelightcore", rotationSteps = 1, timeoutTicks = 500)
     public static void alloyRotatedStructure(GameTestHelper helper) {
         checkAlloy(helper, false);
+    }
+
+    /** 九期 P1-B：输入槽独占容量（a 槽 58 铁，Shift/AutoIO 补 64 只进 6，b 槽保持空；不同物品可占 b 槽）。 */
+    @GameTest(template = "mbd_alloy", templateNamespace = "createdelightcore", timeoutTicks = 500)
+    public static void alloyInputDistinctCapacity(GameTestHelper helper) {
+        preloadPatternChunks(helper, CONTROLLER);
+        whenFormed(helper, CONTROLLER, () -> {
+            var machine = (MBDMultiblockMachine) ((IMachineBlockEntity) helper.getBlockEntity(CONTROLLER)).getMetaMachine();
+            var input = (ItemSlotCapabilityTrait) machine.getTraitByName("forged_steel_import_item_slot");
+            var storage = input.storage;
+            storage.setStackInSlot(0, new ItemStack(Items.IRON_INGOT, 58));
+            storage.setStackInSlot(1, ItemStack.EMPTY);
+
+            // AutoIO / insertItemStacked：只把 a 槽补到 64，剩 58 退回，b 槽不动
+            var leftover = ItemHandlerHelper.insertItemStacked(storage, new ItemStack(Items.IRON_INGOT, 64), false);
+            helper.assertTrue(leftover.getCount() == 58, "insertItemStacked must insert only 6, leftover=" + leftover.getCount());
+            helper.assertTrue(storage.getStackInSlot(0).getCount() == 64, "a slot must top up to 64");
+            helper.assertTrue(storage.getStackInSlot(1).isEmpty(), "b slot must stay empty for the same item");
+
+            // 独占：同物品不能另起 b 槽，不同物品可以
+            var rejected = storage.insertItem(1, new ItemStack(Items.IRON_INGOT, 1), false);
+            helper.assertTrue(rejected.getCount() == 1 && storage.getStackInSlot(1).isEmpty(), "same item must not start a second slot");
+            var copper = storage.insertItem(1, new ItemStack(Items.COPPER_INGOT, 64), false);
+            helper.assertTrue(copper.isEmpty() && storage.getStackInSlot(1).is(Items.COPPER_INGOT), "different item must occupy b slot");
+
+            // GUI 槽位（ItemHandlerSlot 绑原始 storage）：Shift 快速移动与放置上限
+            storage.setStackInSlot(1, ItemStack.EMPTY);
+            var slotA = new com.lowdragmc.lowdraglib2.gui.slot.ItemHandlerSlot(storage, 0);
+            var slotB = new com.lowdragmc.lowdraglib2.gui.slot.ItemHandlerSlot(storage, 1);
+            var iron = new ItemStack(Items.IRON_INGOT, 64);
+            helper.assertTrue(slotB.safeInsert(iron, 64).getCount() == 64 && storage.getStackInSlot(1).isEmpty(),
+                    "Shift into empty b slot must be rejected while a slot holds iron");
+            helper.assertTrue(slotA.safeInsert(iron, 64).getCount() == 58 && storage.getStackInSlot(0).getCount() == 64,
+                    "Shift into a slot must top up 6 and leave 58");
+            storage.setStackInSlot(0, new ItemStack(Items.IRON_INGOT, 1));
+            helper.assertTrue(slotB.getMaxStackSize(new ItemStack(Items.IRON_INGOT)) == 0, "b slot has zero room for duplicate iron");
+            helper.assertTrue(slotB.mayPlace(new ItemStack(Items.COPPER_INGOT)), "b slot accepts a different item");
+
+            // 对称：b 槽 58 铁，补 64 也只进 6（AutoIO / Shift 两者）
+            storage.setStackInSlot(0, ItemStack.EMPTY);
+            storage.setStackInSlot(1, new ItemStack(Items.IRON_INGOT, 58));
+            var leftoverB = ItemHandlerHelper.insertItemStacked(storage, new ItemStack(Items.IRON_INGOT, 64), false);
+            helper.assertTrue(leftoverB.getCount() == 58 && storage.getStackInSlot(1).getCount() == 64 && storage.getStackInSlot(0).isEmpty(),
+                    "b slot 58 + 64 must insert only 6");
+            // 满槽：a 槽 64 铁后再插 1 个铁仍被拒
+            storage.setStackInSlot(0, new ItemStack(Items.IRON_INGOT, 64));
+            var full = storage.insertItem(0, new ItemStack(Items.IRON_INGOT, 1), false);
+            helper.assertTrue(full.getCount() == 1 && storage.getStackInSlot(0).getCount() == 64, "full slot must reject extra items");
+            helper.succeed();
+        });
     }
 
     static void preloadPatternChunks(GameTestHelper helper, BlockPos center) {

@@ -5,10 +5,10 @@
     "ore_veins_enabled": false,
     "legacy_random_source": false,
     "default_block": {
-      "Name": "alexscavesup:cake_layer"
+      "Name": "alexscaves:cake_layer"
     },
     "default_fluid": {
-      "Name": "alexscavesup:purple_soda",
+      "Name": "alexscaves:purple_soda",
       "Properties": {
         "level": "0"
       }

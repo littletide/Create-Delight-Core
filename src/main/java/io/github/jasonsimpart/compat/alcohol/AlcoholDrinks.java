@@ -22,10 +22,16 @@ import java.util.Set;
 /** Startup configuration shared by consumption, tooltips and client-only JEED recipes. */
 public final class AlcoholDrinks {
     public static final int MAX_AMPLIFIER = 4;
+    public static final int STANDARD_DURATION = 30 * 20;
     private static final Map<String, Profile> PROFILES = new LinkedHashMap<>();
     private static final Set<String> FLUIDS = new LinkedHashSet<>();
 
     private AlcoholDrinks() {}
+
+    /** 1.20.1 compatible entry point: fixed duration with the standard (lowest) dose. */
+    public static void registerDrink(String source, int duration) {
+        registerDrink(source, duration, 0);
+    }
 
     /** Sources are item IDs or #item tags. Capture native drunk/tipsy before FoodBuilder removes them. */
     public static void registerDrink(String source, int duration, int amplifier) {
@@ -56,10 +62,22 @@ public final class AlcoholDrinks {
     }
 
     public static void registerBonus(String source, String effect, int duration, int amplifier) {
+        registerBonus(source, effect, duration, amplifier, Scaling.FIXED);
+    }
+
+    /**
+     * 1.20.1 compatible quality bonus. {@code durationOnly} lets Quality Food extend the duration
+     * without raising the amplifier (used for fire resistance / magma walking style effects).
+     */
+    public static void registerQualityBonus(String source, String effect, int duration, int amplifier, boolean durationOnly) {
+        registerBonus(source, effect, duration, amplifier, durationOnly ? Scaling.DURATION_ONLY : Scaling.QUALITY);
+    }
+
+    private static void registerBonus(String source, String effect, int duration, int amplifier, Scaling scaling) {
         Profile profile = PROFILES.get(source);
         if (profile == null) throw new IllegalArgumentException("Register drink before its bonus: " + source);
         if (duration <= 0 || amplifier < 0) throw new IllegalArgumentException("Invalid bonus for " + source);
-        var bonus = new Bonus(id(effect), duration, amplifier);
+        var bonus = new Bonus(id(effect), duration, amplifier, scaling);
         profile.bonuses.removeIf(existing -> existing.effect.equals(bonus.effect));
         profile.bonuses.add(bonus);
     }
@@ -73,7 +91,7 @@ public final class AlcoholDrinks {
         Profile profile = PROFILES.get(source);
         if (profile == null) throw new IllegalArgumentException("Register drink before its tooltip: " + source);
         if (duration <= 0 || amplifier < 0) throw new IllegalArgumentException("Invalid tooltip effect for " + source);
-        var tooltip = new Bonus(id(effect), duration, amplifier);
+        var tooltip = new Bonus(id(effect), duration, amplifier, Scaling.FIXED);
         profile.nativeTooltips.removeIf(existing -> existing.effect.equals(tooltip.effect));
         profile.nativeTooltips.add(tooltip);
     }
@@ -97,7 +115,9 @@ public final class AlcoholDrinks {
         result.add(new MobEffectInstance(drunk, profile.duration, profile.amplifier));
         for (Bonus bonus : profile.bonuses) {
             Holder<MobEffect> effect = effect(bonus.effect.toString());
-            if (effect != null) result.add(new MobEffectInstance(effect, bonus.duration, bonus.amplifier));
+            if (effect == null) continue;
+            MobEffectInstance instance = bonus.create(stack);
+            result.add(instance != null ? instance : new MobEffectInstance(effect, bonus.duration, bonus.amplifier));
         }
         return result;
     }
@@ -110,6 +130,17 @@ public final class AlcoholDrinks {
             if (effect != null) result.add(new MobEffectInstance(effect, tooltip.duration, tooltip.amplifier));
         }
         return result;
+    }
+
+    /** Whether any quality-scaled bonus on this drink would actually change with its quality. */
+    public static boolean hasQualityBonus(ItemStack stack) {
+        Profile profile = profile(stack);
+        if (profile == null || !de.cadentem.quality_food.util.QualityUtils.hasQuality(stack)) return false;
+        for (Bonus bonus : profile.bonuses) {
+            if (bonus.scaling == Scaling.FIXED) continue;
+            if (effect(bonus.effect.toString()) != null) return true;
+        }
+        return false;
     }
 
     private static Profile profile(ItemStack stack) {
@@ -146,6 +177,29 @@ public final class AlcoholDrinks {
         for (int i = 1; i < effects.size(); i++) consumer.addEffect(new MobEffectInstance(effects.get(i)));
     }
 
+    /** True for the drunk effect that Tavern splashes should replace with the quality-aware dose. */
+    public static boolean isDrunkEffect(Holder<MobEffect> effect) {
+        return effect != null && effect.equals(effect("youkaishomecoming:drunk"));
+    }
+
+    /** 1.20.1 splash semantics: a higher dose replaces the current effect chain, a lower one is ignored. */
+    public static boolean applyDrunk(MobEffectInstance dose, LivingEntity consumer, @org.jetbrains.annotations.Nullable net.minecraft.world.entity.Entity source) {
+        if (consumer.level().isClientSide) return false;
+        Holder<MobEffect> sober = effect("youkaishomecoming:sober");
+        if (sober != null && consumer.hasEffect(sober)) return false;
+        Holder<MobEffect> drunk = dose.getEffect();
+        MobEffectInstance current = consumer.getEffect(drunk);
+        if (current != null) {
+            int currentLevel = current.getAmplifier();
+            int doseLevel = dose.getAmplifier();
+            if (currentLevel > doseLevel) return false;
+            if (currentLevel == doseLevel && (current.isInfiniteDuration()
+                    || (!dose.isInfiniteDuration() && current.getDuration() >= dose.getDuration()))) return false;
+            consumer.removeEffect(drunk);
+        }
+        return consumer.addEffect(new MobEffectInstance(drunk, dose.getDuration(), dose.getAmplifier()), source);
+    }
+
     private static ResourceLocation id(String value) {
         ResourceLocation id = ResourceLocation.tryParse(value);
         if (id == null) throw new IllegalArgumentException("Invalid alcohol resource ID: " + value);
@@ -170,5 +224,27 @@ public final class AlcoholDrinks {
         }
     }
 
-    private record Bonus(ResourceLocation effect, int duration, int amplifier) {}
+    private record Bonus(ResourceLocation effect, int duration, int amplifier, Scaling scaling) {
+        /** Applies the drink stack's quality to this bonus; fixed bonuses and unqualified stacks keep base values. */
+        MobEffectInstance create(ItemStack stack) {
+            Holder<MobEffect> holder = BuiltInRegistries.MOB_EFFECT.getHolder(effect).orElse(null);
+            MobEffectInstance base = new MobEffectInstance(holder, duration, amplifier);
+            if (scaling == Scaling.FIXED || !de.cadentem.quality_food.util.QualityUtils.hasQuality(stack)) return base;
+            var type = de.cadentem.quality_food.util.QualityUtils.getType(stack);
+            if (type == null) return base;
+            MobEffectInstance scaled = de.cadentem.quality_food.util.FoodUtils.modifyEffect(base, type.value()).orElse(null);
+            if (scaled == null) return base;
+            if (scaling == Scaling.QUALITY) return scaled;
+            return new MobEffectInstance(holder, scaled.getDuration(), amplifier);
+        }
+    }
+
+    private enum Scaling {
+        /** Quality does not touch this bonus. */
+        FIXED,
+        /** Quality extends duration and may raise amplifier. */
+        QUALITY,
+        /** Quality extends duration only; amplifier stays at the configured value. */
+        DURATION_ONLY
+    }
 }

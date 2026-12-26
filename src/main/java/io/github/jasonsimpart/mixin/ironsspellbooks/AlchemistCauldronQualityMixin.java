@@ -35,7 +35,7 @@ public abstract class AlchemistCauldronQualityMixin {
             var candidate = level.getRecipeManager().byKey(ResourceLocation.fromNamespaceAndPath("farmers_spell", "alchemist_cauldron/" + drink));
             if (candidate.isEmpty() || !(candidate.get().value() instanceof BrewAlchemistCauldronRecipe recipe)) continue;
             // Retaining the upstream ID must not speed up its original, finished-drink recipe.
-            if (recipe.results().stream().noneMatch(output -> ResourceLocation.fromNamespaceAndPath("createdelight", drink + "_wort")
+            if (recipe.results().stream().noneMatch(output -> ResourceLocation.fromNamespaceAndPath("createdelightcore", drink + "_wort")
                     .equals(net.minecraft.core.registries.BuiltInRegistries.FLUID.getKey(output.getFluid())))) continue;
             for (FluidStack fluid : tile.fluidInventory.fluids()) {
                 if (recipe.matches(new BrewAlchemistCauldronRecipe.Input(fluid, item), level)) return 19;

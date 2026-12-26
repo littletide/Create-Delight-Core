@@ -1,0 +1,23 @@
+{
+  "type": "create:compacting",
+  "heat_requirement": "superheated",
+  "ingredients": [
+    {
+      "item": "createdelightcore:dark_flame_ingot"
+    },
+    {
+      "item": "alexscaves:tectonic_shard"
+    },
+    {
+      "type": "neoforge:single",
+      "amount": 250,
+      "fluid": "createdelightcore:fire_dragon_blood"
+    }
+  ],
+  "results": [
+    {
+      "id": "createdelightcore:dragon_fire_ingot",
+      "count": 1
+    }
+  ]
+}

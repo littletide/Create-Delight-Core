@@ -109,7 +109,7 @@ final class MbdReactor {
         double addedDamage = newTemp >= 1500 ? 0.03 * machine.getCustomData().getInt("assembly_count") : 0;
         long time = machine.getLevel().getGameTime();
         if (newTemp >= 1500 && damage > 50 && time >= machine.getCustomData().getLong("next_siren_tick")) {
-            var siren = BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("alexscavesup:nuclear_siren"));
+            var siren = BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("alexscaves:nuclear_siren"));
             if (siren != null) machine.getLevel().playSound(null, machine.getPos(), siren, SoundSource.BLOCKS, 1, 1);
             machine.getCustomData().putLong("next_siren_tick", time + 100);
             machine.getHolder().setChanged();
@@ -175,7 +175,7 @@ final class MbdReactor {
 
     private static final class NuclearExplosion {
         static void spawn(MBDMachine machine) {
-            var explosion = com.github.alexmodguy.alexscaves.server.entity.ACEntityRegistry.NUCLEAR_EXPLOSION.get().create(machine.getLevel());
+            var explosion = com.alexscaves.server.entity.ACEntityRegistry.NUCLEAR_EXPLOSION.get().create(machine.getLevel());
             if (explosion == null) return;
             explosion.setPos(machine.getPos().getCenter());
             explosion.setSize((float) Math.sqrt(machine.getCustomData().getInt("assembly_count") / 9.0 + 1));

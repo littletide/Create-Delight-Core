@@ -3,6 +3,8 @@ package io.github.jasonsimpart.mixin.quality_food;
 import com.teamabnormals.neapolitan.common.block.MintBlock;
 import com.teamabnormals.neapolitan.common.block.StrawberryBushBlock;
 import de.cadentem.quality_food.core.Modification;
+import de.cadentem.quality_food.core.codecs.QualityType;
+import de.cadentem.quality_food.registry.QFComponents;
 import de.cadentem.quality_food.util.QualityUtils;
 import de.cadentem.quality_food.util.Utils;
 import dev.xkmc.fruitsdelight.content.block.DoubleFruitBushBlock;
@@ -14,6 +16,7 @@ import io.github.jasonsimpart.content.util.EclipticSeasonsUtil;
 import io.github.jasonsimpart.content.quality.harvest.QualityHarvestAutomationContext;
 import io.github.jasonsimpart.content.util.QualityFoodHarvestContext;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
@@ -34,7 +37,9 @@ import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.Property;
 import net.neoforged.neoforge.common.util.FakePlayer;
 import net.minecraft.core.registries.BuiltInRegistries;
+import org.jetbrains.annotations.Nullable;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -92,66 +97,117 @@ public abstract class QualityFoodMixin {
         QualityBridge.clear(stack);
     }
 
-    @Inject(method = "applyQuality(Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/level/block/state/BlockState;Lde/cadentem/quality_food/core/codecs/Quality;Lnet/minecraft/world/entity/player/Player;Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/core/RegistryAccess;)V", at = @At("HEAD"), cancellable = true, remap = false)
+    /**
+     * 拦截品质食物的方块掉落入口（八参重载）。
+     * <p>
+     * Quality Food J 2.3.6-cdpr.2 的 {@code BlockMixin#popResource}、机械收割、六参重载
+     * 最终都进入这个八参方法；只挂六参重载会漏掉主路径，让掷骰回落到模组自带的概率。
+     * 这里按 CDR 1.20.1 的规则重写：方块带品质时概率为
+     * {@code 基础概率 × 品质权重比 × 最高品质权重}，季节系数按方块品质等级换算，
+     * 非玩家收获不产品质，自动化收割走生命质上下文。
+     */
+    @Shadow
+    private static boolean isRelevantCrop(@Nullable BlockState state) {
+        throw new IllegalStateException("shadow");
+    }
+
+    @Inject(method = "applyQuality(Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/level/block/state/BlockState;Lde/cadentem/quality_food/core/codecs/Quality;Lnet/minecraft/world/entity/player/Player;Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/core/RegistryAccess;Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;)V", at = @At("HEAD"), cancellable = true, remap = false)
     private static void applyQualityMixin(ItemStack stack, BlockState state, Quality blockQuality, Player player,
-            BlockState farmland, RegistryAccess registryAccess, CallbackInfo ci) {
-        // 1.21.1 removed Quality Food's separate applyHarvestQuality; harvest drops now come
-        // through this overload, so the automation / non-player gate lives here.
-        QualityHarvestAutomationContext.HarvestData harvestAutomation = QualityHarvestAutomationContext.get();
-        if (harvestAutomation != null) {
+            BlockState farmland, RegistryAccess registryAccess, Level level, BlockPos position, CallbackInfo ci) {
+        QualityHarvestAutomationContext.HarvestData automation = QualityHarvestAutomationContext.get();
+        if (state != null && isRelevantCrop(state)) {
+            CreateDelightCore.LOGGER.debug("[QF] drop crop={} blockQuality={} player={} automation={} farmland={} pos={}",
+                    BuiltInRegistries.BLOCK.getKey(state.getBlock()), blockQuality,
+                    player == null ? "null" : player.getName().getString(),
+                    automation == null ? "null" : ("active=" + automation.isActive()),
+                    farmland == null ? "null" : BuiltInRegistries.BLOCK.getKey(farmland.getBlock()), position);
+        }
+        if (automation != null) {
+            // 动态结构上的收割（机械收割机等）：交给生命质自动化通道结算，
+            // 未装校准器或生命质不足时不产品质。
             ci.cancel();
             QualityHarvestAutomationContext.applyQuality(stack);
             return;
         }
         if (player == null || player instanceof FakePlayer) {
+            // 非玩家收获不产品质。
             ci.cancel();
             return;
         }
-        TagKey<Block> crop = TagKey.create(Registries.BLOCK, ResourceLocation.fromNamespaceAndPath(CreateDelightCore.MODID, "quality_crops"));
-        if (QualityBridge.isRelevantCrop(state) || state.is(crop)) {
+
+        // 调用方已知作物坐标时临时写入收获上下文，供下方的多段作物取位使用。
+        BlockPos previousCropPos = position != null ? QualityFoodHarvestContext.push(position) : null;
+        try {
+            create_Delight_Core$applyHarvestQuality(stack, state, blockQuality, player, farmland, registryAccess);
+        } finally {
+            if (position != null) {
+                QualityFoodHarvestContext.pop(previousCropPos);
+            }
+        }
+        ci.cancel();
+    }
+
+    @Unique
+    private static void create_Delight_Core$applyHarvestQuality(ItemStack stack, BlockState state, Quality blockQuality,
+            Player player, BlockState farmland, RegistryAccess registryAccess) {
+        if (isRelevantCrop(state)) {
+            double maxWeight = 0.0D;
+            for (Holder<QualityType> type : registryAccess.registryOrThrow(QFComponents.QUALITY_TYPE_REGISTRY).holders().toList()) {
+                maxWeight = Math.max(maxWeight, type.value().weight());
+            }
+
             Quality selected = Quality.NONE;
             Quality effectiveBlockQuality = create_Delight_Core$getEffectiveBlockQuality(player, state, blockQuality);
             Quality chanceQuality = create_Delight_Core$getChanceQuality(state, effectiveBlockQuality);
             float growChance = create_Delight_Core$getGrowChance(player, state, chanceQuality);
             BlockState effectiveFarmland = create_Delight_Core$getEffectiveFarmland(player, state, farmland);
-            QualityHarvestAutomationContext.HarvestData automation = QualityHarvestAutomationContext.get();
-            for (Quality quality : QualityBridge.all()) {
-                if (quality.level() == 0) {
+            // level() == 0 是 NONE，level() == -1 是 PLAYER_PLACED（玩家自己种下的作物）。
+            // 两者都必须走基础概率，否则玩家种的作物永远掷不出品质。
+            boolean baseChance = chanceQuality.level() <= 0;
+            double chanceWeight = baseChance ? 0.0D : QualityBridge.weight(chanceQuality);
+            CreateDelightCore.LOGGER.debug("[QF] roll crop={} blockQuality={} chanceQuality={} base={} weight={} growChance={} farmland={}",
+                    BuiltInRegistries.BLOCK.getKey(state.getBlock()), blockQuality, chanceQuality, baseChance, chanceWeight,
+                    growChance, effectiveFarmland == null ? "null" : BuiltInRegistries.BLOCK.getKey(effectiveFarmland.getBlock()));
+            for (Holder<QualityType> type : registryAccess.registryOrThrow(QFComponents.QUALITY_TYPE_REGISTRY).holders().toList()) {
+                if (type.value().level() == 0) {
                     continue;
                 }
-                if (automation != null && automation.isActive() && quality.level() > automation.settings().maxQuality()) {
+                if (selected != Quality.NONE && type.value().level() <= selected.level()) {
                     continue;
                 }
 
                 double chance;
-                if (chanceQuality.level() == 0) {
-                    chance = QualityBridge.chance(quality);
+                if (baseChance) {
+                    chance = type.value().chance();
                 } else {
                     chance = Mth.clamp(
-                            QualityBridge.chance(quality) * QualityBridge.calculateChance(quality, QualityBridge.weight(chanceQuality)) * QualityBridge.weight(QualityBridge.ofLevel(3)),
+                            type.value().chance() * QualityUtils.calculateChance(type.value(), chanceWeight) * maxWeight,
                             0.0,
                             1.0
                     );
                 }
-                chance = Modification.harvestOrSeedMultiplier(QualityBridge.typeOf(quality), stack).apply(chance);
+                chance = Modification.harvestOrSeedMultiplier(type, stack).apply(chance);
                 chance = Modification.luck(player).apply(chance);
                 chance = Modification.farmland(state, effectiveFarmland).apply(chance);
                 chance = Modification.multiplicative(growChance).apply(chance);
-                if (automation != null && automation.isActive()) {
-                    chance = Modification.multiplicative(automation.settings().multiplier()).apply(chance);
+                double roll = create_Delight_Core$RANDOM.nextDouble();
+                boolean hit = chance > 0 && chance >= roll;
+                if (hit) {
+                    selected = QualityType.createQuality(type, stack);
                 }
-                if (chance > 0 && chance >= create_Delight_Core$RANDOM.nextDouble()) {
-                    selected = quality;
-                }
+                CreateDelightCore.LOGGER.debug("[QF]   lvl={} chance={} roll={} hit={}", type.value().level(), chance, roll, hit);
             }
 
-            applyQuality(stack, selected);
+            CreateDelightCore.LOGGER.debug("[QF] selected={} stack={}", selected, stack);
+
+            if (selected != Quality.NONE) {
+                applyQuality(stack, selected);
+            }
         } else if (isValidQuality(blockQuality)) {
             applyQuality(stack, blockQuality);
         } else if (blockQuality != Quality.PLAYER_PLACED) {
-            QualityBridge.apply(stack, player);
+            applyQuality(stack, player, registryAccess);
         }
-        ci.cancel();
     }
 
     @Unique

@@ -1,3 +1,9 @@
 {
-  "values": []
+  "replace": true,
+  "values": [
+    "minecraft:wheat",
+    "minecraft:carrots",
+    "minecraft:potatoes",
+    "minecraft:beetroots"
+  ]
 }

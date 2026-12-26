@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "bonus_rolls": 0.0,
+      "conditions": [
+        {
+          "condition": "minecraft:survives_explosion"
+        }
+      ],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "createdelightcore:supply_commission_table"
+        }
+      ],
+      "rolls": 1.0
+    }
+  ],
+  "random_sequence": "createdelightcore:blocks/supply_commission_table"
+}

@@ -1,6 +1,6 @@
 package io.github.jasonsimpart.mixin.alexscaves;
 
-import com.github.alexmodguy.alexscaves.server.item.SackOfSatingItem;
+import com.alexscaves.server.item.SackOfSatingItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import org.spongepowered.asm.mixin.Mixin;
@@ -20,7 +20,7 @@ public class SackOfSatingMixin extends Item {
             method = "inventoryTick", // 包含调用 eat() 的方法
             at = @At(
                     value = "INVOKE",
-                    target = "Lcom/github/alexmodguy/alexscaves/server/item/SackOfSatingItem;getHunger(Lnet/minecraft/world/item/ItemStack;)I"
+                    target = "Lcom/alexscaves/server/item/SackOfSatingItem;getHunger(Lnet/minecraft/world/item/ItemStack;)I"
             )
     )
     private void getStacks(Args args) {
@@ -57,7 +57,7 @@ public class SackOfSatingMixin extends Item {
             method = "inventoryTick", // 包含调用 eat() 的方法
             at = @At(
                     value = "INVOKE",
-                    target = "Lcom/github/alexmodguy/alexscaves/server/item/SackOfSatingItem;setHunger(Lnet/minecraft/world/item/ItemStack;I)V"
+                    target = "Lcom/alexscaves/server/item/SackOfSatingItem;setHunger(Lnet/minecraft/world/item/ItemStack;I)V"
             )
     )
     private void modifySetAmount(Args args) {

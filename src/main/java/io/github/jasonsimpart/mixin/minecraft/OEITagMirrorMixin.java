@@ -24,7 +24,8 @@ import java.util.function.Function;
 @Mixin(TagLoader.class)
 public abstract class OEITagMirrorMixin {
     private static final String OEI_MOD_ID = "oneenoughitem";
-    private static final String ITEMS_TAG_DIR = "tags/items";
+    // 1.21.1 物品标签目录是单数 tags/item（1.20.1 为 tags/items）；写错时本 mixin 会静默跳过。
+    private static final String ITEMS_TAG_DIR = "tags/item";
     private static final String REPLACEMENT_LOADER = "com.mafuyu404.oneenoughitem.util.MixinUtils$ReplacementLoader";
     private static final String OEI_CONFIG = "com.mafuyu404.oneenoughitem.init.config.OEIConfig";
 

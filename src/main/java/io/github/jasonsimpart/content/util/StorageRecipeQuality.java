@@ -5,7 +5,9 @@ import de.cadentem.quality_food.registry.QFComponents;
 import de.cadentem.quality_food.util.QualityUtils;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.world.Container;
+import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.CraftingInput;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.level.Level;
@@ -41,6 +43,15 @@ public final class StorageRecipeQuality {
         return convert(result, inputs, io.github.jasonsimpart.util.RecipeIdentity.holderOf(recipe, level), level);
     }
 
+    /** 1.21.1 的 CraftingInput 适配：做一份 SimpleContainer 槽位快照再交给原 Container 重载。 */
+    public static ItemStack convert(ItemStack result, CraftingInput inputs, Recipe<?> recipe, Level level) {
+        return convert(result, inputs, io.github.jasonsimpart.util.RecipeIdentity.holderOf(recipe, level), level);
+    }
+
+    public static ItemStack convert(ItemStack result, CraftingInput inputs, RecipeHolder<?> holder, Level level) {
+        return convert(result, toContainer(inputs), holder, level);
+    }
+
     /** 显式排除：出现在 {@code no_quality_recipes} 清单里。 */
     public static boolean isExplicitlyExcluded(RecipeHolder<?> holder) {
         return holder != null && ServerConfig.NO_QUALITY_RECIPES.get().contains(holder.id().toString());
@@ -56,7 +67,21 @@ public final class StorageRecipeQuality {
         }
         // 继承前先剥掉上游可能已经写入的品质，保证 NONE 保持 NONE。
         output.remove(QFComponents.QUALITY_DATA_COMPONENT.get());
+        if (inputs == null) {
+            return output;
+        }
         QualityUtils.handleConversion(output, inputs, holder, level.registryAccess());
         return output;
+    }
+
+    private static Container toContainer(CraftingInput inputs) {
+        if (inputs == null) {
+            return null;
+        }
+        SimpleContainer container = new SimpleContainer(inputs.size());
+        for (int i = 0; i < inputs.size(); i++) {
+            container.setItem(i, inputs.getItem(i));
+        }
+        return container;
     }
 }

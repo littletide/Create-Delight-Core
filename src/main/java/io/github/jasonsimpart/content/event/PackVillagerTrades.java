@@ -6,10 +6,9 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.npc.VillagerTrades;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.trading.ItemCost;
-import net.minecraft.world.item.trading.MerchantOffer;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.fml.ModList;
+import net.neoforged.neoforge.common.BasicItemListing;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.TagsUpdatedEvent;
 
@@ -17,7 +16,6 @@ import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.Optional;
 import java.util.Set;
 
 /** Runs after NeoForge/LC rebuild their listings, matching the former MoreJS post-load hook. */
@@ -55,9 +53,11 @@ public final class PackVillagerTrades {
                         CreateDelightCore.LOGGER.info("Skipping unavailable pack trade for {}: {}", professionId, trade);
                         continue;
                     }
-                    additions.add((entity, random) -> new MerchantOffer(new ItemCost(first.getItem(), first.getCount()),
-                            second.isEmpty() ? Optional.empty() : Optional.of(new ItemCost(second.getItem(), second.getCount())),
-                            output.copy(), 16, 2, 0.05F));
+                    // Use NeoForge's named BasicItemListing so ALI can index the offer
+                    // instead of seeing a synthetic lambda class.
+                    additions.add(second.isEmpty()
+                            ? new BasicItemListing(first.copy(), output.copy(), 16, 2, 0.05F)
+                            : new BasicItemListing(first.copy(), second.copy(), output.copy(), 16, 2, 0.05F));
                 }
                 // An unavailable group must not erase the profession's usable trades.
                 if (additions.isEmpty()) continue;

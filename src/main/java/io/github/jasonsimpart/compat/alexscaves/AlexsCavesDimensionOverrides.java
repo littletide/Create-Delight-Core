@@ -67,7 +67,7 @@ public final class AlexsCavesDimensionOverrides {
     }
 
     private static ResourceKey<Biome> alexsCavesBiome(String name) {
-        return ResourceKey.create(Registries.BIOME, ResourceLocation.fromNamespaceAndPath("alexscavesup", name));
+        return ResourceKey.create(Registries.BIOME, ResourceLocation.fromNamespaceAndPath("alexscaves", name));
     }
 
     public record WorldgenContext(ResourceKey<Level> previousDimension, boolean replaced) {

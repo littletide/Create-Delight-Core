@@ -1,0 +1,21 @@
+{
+  "type": "create:compacting",
+  "heat_requirement": "heated",
+  "ingredients": [
+    {
+      "item": "createdelightcore:dark_flame_ingot"
+    },
+    {
+      "item": "the_bumblezone:glistering_honey_crystal"
+    },
+    {
+      "item": "alexscaves:ambersol"
+    }
+  ],
+  "results": [
+    {
+      "id": "createdelightcore:sun_light_ingot",
+      "count": 1
+    }
+  ]
+}

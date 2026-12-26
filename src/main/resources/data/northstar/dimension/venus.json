@@ -43,7 +43,7 @@
           }
         },
         {
-          "biome": "alexscavesup:toxic_caves",
+          "biome": "alexscaves:toxic_caves",
           "parameters": {
             "temperature": [-0.8, 0.8],
             "humidity": [-1, 1],

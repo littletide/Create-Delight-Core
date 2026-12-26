@@ -1,0 +1,29 @@
+{
+  "type": "create:mixing",
+  "ingredients": [
+    {
+      "item": "fruitsdelight:lemon_slice"
+    },
+    {
+      "item": "minecraft:sugar"
+    },
+    {
+      "item": "cosmopolitan:arbutus_berries"
+    },
+    {
+      "item": "minecraft:glow_berries"
+    },
+    {
+      "type": "neoforge:single",
+      "fluid": "minecraft:water",
+      "amount": 100
+    }
+  ],
+  "results": [
+    {
+      "id": "createdelightcore:lush_confiture_jelly",
+      "amount": 125
+    }
+  ],
+  "heat_requirement": "heated"
+}

@@ -28,9 +28,8 @@ public final class TavernCreativeTabs {
             if (!TavernQuality.supportsQuality(original)) continue;
             var qualified = TavernQuality.qualify(original, QualityBridge.ofLevel(3));
             if (ItemStack.matches(original, qualified)) continue;
-            event.getParentEntries().remove(original);
-            event.getSearchEntries().remove(original);
-            event.accept(qualified, net.minecraft.world.item.CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS);
+            event.remove(original, CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS);
+            event.accept(qualified, CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS);
         }
     }
 }

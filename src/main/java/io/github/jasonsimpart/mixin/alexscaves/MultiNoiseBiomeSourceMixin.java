@@ -1,6 +1,6 @@
 package io.github.jasonsimpart.mixin.alexscaves;
 
-import com.github.alexmodguy.alexscaves.server.level.biome.BiomeSourceAccessor;
+import com.alexscaves.server.level.biome.BiomeSourceAccessor;
 import io.github.jasonsimpart.compat.alexscaves.AlexsCavesDimensionOverrides;
 import net.minecraft.core.Holder;
 import net.minecraft.resources.ResourceKey;

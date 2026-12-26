@@ -1,7 +1,7 @@
 package io.github.jasonsimpart.mixin.alexscaves;
 
-import com.github.alexmodguy.alexscaves.server.block.fluid.AcidFluidType;
-import com.github.alexmodguy.alexscaves.server.item.ACItemRegistry;
+import com.alexscaves.server.block.fluid.AcidFluidType;
+import com.alexscaves.server.item.ACItemRegistry;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;

@@ -59,7 +59,7 @@ public final class TavernJeedRecipes {
     private static void addRecipe(RecipeSerializer<?> serializer, RecipeManager manager, List<RecipeHolder<?>> recipes,
                                   String path, ResourceLocation effect, Collection<ResourceLocation> items,
                                   List<String> sourceEffects) {
-        var id = ResourceLocation.fromNamespaceAndPath("createdelight", "jeed/kaleidoscope_tavern/" + path);
+        var id = ResourceLocation.fromNamespaceAndPath("createdelightcore", "jeed/kaleidoscope_tavern/" + path);
         if (manager.byKey(id).isPresent()) return;
 
         JsonObject json = new JsonObject();

@@ -38,7 +38,7 @@ import de.cadentem.quality_food.core.codecs.Quality;
 public final class TavernQuality {
     public static final int NORMAL_BREW_LEVEL = 3;
     public static final TagKey<Item> EXTERNAL_FERMENTED_DRINKS = TagKey.create(Registries.ITEM,
-            ResourceLocation.fromNamespaceAndPath("createdelight", "tavern_fermented_drinks"));
+            ResourceLocation.fromNamespaceAndPath("createdelightcore", "tavern_fermented_drinks"));
     private static final String TEXT = "tooltip.createdelightcore.tavern.";
 
     private TavernQuality() {}
@@ -50,6 +50,12 @@ public final class TavernQuality {
 
     public static boolean isBarrelProduct(ItemStack stack) {
         return isQualityWine(stack) || stack.is(ModItems.VINEGAR.get());
+    }
+
+    /** Drinks whose thrown splash should roll Tavern effects from the bottle's own quality. */
+    public static boolean supportsDrinkEffects(ItemStack stack) {
+        return !stack.isEmpty() && stack.getItem() instanceof DrinkBlockItem
+                && (isBarrelProduct(stack) || QualityUtils.isValidQuality(QualityUtils.getQuality(stack)));
     }
 
     /** External wine keeps its own effects and never receives Tavern's native BrewLevel. */

@@ -1,8 +1,8 @@
 package io.github.jasonsimpart.registry;
 
-import com.github.alexmodguy.alexscaves.server.entity.item.ThrownIceCreamScoopEntity;
-import com.github.alexmodguy.alexscaves.server.item.ThrownProjectileItem;
-import com.github.alexmodguy.alexscaves.server.potion.ACEffectRegistry;
+import com.alexscaves.server.entity.item.ThrownIceCreamScoopEntity;
+import com.alexscaves.server.item.ThrownProjectileItem;
+import com.alexscaves.server.potion.ACEffectRegistry;
 import com.simibubi.create.content.processing.sequenced.SequencedAssemblyItem;
 import io.github.jasonsimpart.CreateDelightCore;
 import io.github.jasonsimpart.content.item.FoiledItem;
@@ -28,6 +28,9 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.Rarity;
 import net.minecraft.world.item.SmithingTemplateItem;
+import net.minecraft.world.item.SwordItem;
+import net.minecraft.world.item.Tiers;
+import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.component.Unbreakable;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.neoforged.bus.api.IEventBus;
@@ -159,6 +162,22 @@ public final class ModItems {
     public static final DeferredItem<Item> CORN_FLOUR = simpleItem("corn_flour");
     public static final DeferredItem<Item> WAFER_DOUGH = simpleItem("wafer_dough");
     public static final DeferredItem<Item> GUNCOTTON = simpleItem("guncotton");
+    // 1.20.1 旧内容回补：KubeJS 时代注册在海蓝核系命名空间的三件物品迁入 CDC。
+    public static final DeferredItem<Item> ADZUKI_BEANS_SEED = simpleItem("adzuki_beans_seed");
+    public static final DeferredItem<Item> INCOMPLETE_BULLET = simpleItem("incomplete_bullet");
+    public static final DeferredItem<Item> ENCHANTED_GOLDEN_LUCUMA = ITEMS.register("enchanted_golden_lucuma",
+            () -> new Item(new Item.Properties().rarity(Rarity.EPIC).food(new FoodProperties.Builder()
+                    .nutrition(4).saturationModifier(1.25F)
+                    .effect(() -> new MobEffectInstance(MobEffects.FIRE_RESISTANCE, 6000, 0), 1.0F)
+                    .effect(() -> new MobEffectInstance(MobEffects.ABSORPTION, 3600, 3), 1.0F)
+                    .effect(() -> new MobEffectInstance(MobEffects.REGENERATION, 400, 2), 1.0F)
+                    .effect(() -> new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 3600, 0), 1.0F)
+                    .build())) {
+                @Override
+                public boolean isFoil(ItemStack stack) {
+                    return true;
+                }
+            });
     public static final DeferredItem<Item> OTHERWORLD_NOTE = rarityItem("otherworld_note", Rarity.RARE);
     public static final DeferredItem<Item> UNIVERSAL_PRESS = simpleItem("universal_press");
     public static final DeferredItem<Item> ULTIMATE_UNIVERSAL_PRESS = simpleItem("ultimate_universal_press");
@@ -191,6 +210,12 @@ public final class ModItems {
     // 工具、调试物品和装备。
     public static final DeferredItem<Item> ORDER_DELIVERER_ITEM = simpleItem("order_deliverer_item");
     public static final DeferredItem<QualityAbsorberItem> QUALITY_ABSORBER = ITEMS.registerItem("quality_absorber", QualityAbsorberItem::new);
+
+    // 品质收割自动化（CDR 1.20 只有方块、缺配套物品，这里补齐）：生命质是注入器燃料，校准器插控制器单槽。
+    public static final DeferredItem<Item> LIFE_MATTER = ITEMS.registerSimpleItem("life_matter", new Item.Properties().rarity(Rarity.UNCOMMON));
+    public static final DeferredItem<Item> QUALITY_HARVEST_CALIBRATOR_TIER_1 = ITEMS.registerSimpleItem("quality_harvest_calibrator_tier_1", new Item.Properties().stacksTo(1));
+    public static final DeferredItem<Item> QUALITY_HARVEST_CALIBRATOR_TIER_2 = ITEMS.registerSimpleItem("quality_harvest_calibrator_tier_2", new Item.Properties().stacksTo(1).rarity(Rarity.UNCOMMON));
+    public static final DeferredItem<Item> QUALITY_HARVEST_CALIBRATOR_TIER_3 = ITEMS.registerSimpleItem("quality_harvest_calibrator_tier_3", new Item.Properties().stacksTo(1).rarity(Rarity.RARE));
     public static final DeferredItem<Item> UNACTIVATED_CRYSTALLINE_FLOWER = simpleItem("unactivated_crystalline_flower");
     public static final DeferredItem<Item> DEBUG_RELOAD_TOOL = ITEMS.registerSimpleItem("debug_reload_tool", new Item.Properties().rarity(Rarity.EPIC));
     public static final DeferredItem<Item> DEBUG_INFO_TOOL = ITEMS.registerSimpleItem("debug_info_tool", new Item.Properties().rarity(Rarity.EPIC));
@@ -208,6 +233,15 @@ public final class ModItems {
     public static final DeferredItem<Item> DEMONIC_CODEX = rarityItem("demonic_codex", Rarity.EPIC);
     public static final DeferredItem<Item> BLEAK_ELECTRON_TUBE = simpleItem("bleak_electron_tube");
     public static final DeferredItem<Item> EMPTY_RICEBALL = simpleFood("empty_riceball", 4, 0.6F);
+
+    // 黑骑士 Tetra 材料锭（移植自 CDR Black Knight Armor，供 data/tetra/materials/metal 的 7 个材质引用）。
+    public static final DeferredItem<Item> DARK_FLAME_INGOT = rarityItem("dark_flame_ingot", Rarity.EPIC);
+    public static final DeferredItem<Item> RAGE_SOUL_INGOT = rarityItem("rage_soul_ingot", Rarity.EPIC);
+    public static final DeferredItem<Item> SUN_LIGHT_INGOT = rarityItem("sun_light_ingot", Rarity.EPIC);
+    public static final DeferredItem<Item> GHOSTSTEEL_INGOT = rarityItem("ghoststeel_ingot", Rarity.EPIC);
+    public static final DeferredItem<Item> FROST_TOOTH_INGOT = rarityItem("frost_tooth_ingot", Rarity.EPIC);
+    public static final DeferredItem<Item> DRAGON_FIRE_INGOT = rarityItem("dragon_fire_ingot", Rarity.EPIC);
+    public static final DeferredItem<Item> END_DRAGON_INGOT = rarityItem("end_dragon_ingot", Rarity.EPIC);
 
     // 矿簇和基因种子。
     public static final DeferredItem<Item> OVERWORLD_METAL_ORE_CLUSTER = simpleItem("overworld_metal_ore_cluster");
@@ -237,6 +271,13 @@ public final class ModItems {
     public static final DeferredItem<Item> RAW_GHAST_CALAMARI = simpleFood("raw_ghast_calamari", 1, 1.0F);
     public static final DeferredItem<Item> RAW_EMPANADA = simpleFood("raw_empanada", 4, 0.25F);
     public static final DeferredItem<Item> RAW_CHEESE_PIZZA = simpleItem("raw_cheese_pizza");
+    // 1.20.1 披萨切片回补（披萨方块本体由 ModBlocks 注册，切片物品挂这里）。
+    public static final DeferredItem<Item> PIZZA_SLICE = simpleFood("pizza_slice", 2, 0.1F);
+    public static final DeferredItem<Item> VEGETABLE_PIZZA_SLICE = simpleFood("vegetable_pizza_slice", 2, 0.1F);
+    public static final DeferredItem<Item> MEATLOVERS_PIZZA_SLICE = simpleFood("meatlovers_pizza_slice", 2, 0.1F);
+    public static final DeferredItem<Item> NETHER_PIZZA_SLICE = simpleFood("nether_pizza_slice", 2, 0.1F);
+    // 灰棉种子：KubeJS graycotton 作物与 8 处引用依赖此物品。
+    public static final DeferredItem<Item> GRAYCOTTON_SEED = simpleItem("graycotton_seed");
     public static final DeferredItem<Item> OAT_BREAD = ITEMS.registerSimpleItem("oat_bread", new Item.Properties().food(new FoodProperties.Builder().nutrition(5).saturationModifier(0.5F).effect(() -> new MobEffectInstance(MobEffects.REGENERATION, 60, 1), 1.0F).build()));
     public static final DeferredItem<Item> SALAMI = ITEMS.registerSimpleItem("salami", new Item.Properties().food(new FoodProperties.Builder().nutrition(6).saturationModifier(0.7F).effect(() -> new MobEffectInstance(ModEffects.NOURISHMENT, 600, 1), 1.0F).build()));
     public static final DeferredItem<Item> RAW_POTATO_PANCAKE = simpleFood("raw_potato_pancake", 2, 0.5F);
@@ -254,6 +295,22 @@ public final class ModItems {
     public static final DeferredItem<Item> RED_VELVET_CAKE_MOLD_BAKED = simpleItem("red_velvet_cake_mold_baked");
     public static final DeferredItem<OptionalEffectFoodItem> LUSH_CONFITURE_JELLO_ITEM = ITEMS.registerItem("lush_confiture_jello_item", properties -> new OptionalEffectFoodItem(properties.food(new FoodProperties.Builder().nutrition(1).saturationModifier(0.5F).build()), List.of(OptionalEffectFoodItem.OptionalEffect.of("cosmopolitan", "tracer", 600, 0), OptionalEffectFoodItem.OptionalEffect.of("cosmopolitan", "phototaxis", 600, 0)), Items.BOWL));
     public static final DeferredItem<OptionalEffectFoodItem> ENCHANTED_GOLDEN_ARBUTUS_BERRIES = ITEMS.registerItem("enchanted_golden_arbutus_berries", properties -> new OptionalEffectFoodItem(properties.rarity(Rarity.EPIC).food(new FoodProperties.Builder().nutrition(4).saturationModifier(1.0F).build()), List.of(OptionalEffectFoodItem.OptionalEffect.of("cosmopolitan", "phototaxis", 1200, 1), OptionalEffectFoodItem.OptionalEffect.of("minecraft", "strength", 1200, 2)), true));
+
+    // 从 KubeJS 迁入的订单 / 构件 / 卫星相关静态物品。
+    public static final DeferredItem<Item> ORDER_SEAL = simpleItem("order_seal");
+    public static final DeferredItem<Item> ORDER_CLAUSE = simpleItem("order_clause");
+    public static final DeferredItem<Item> ORDER_REPUTATION_CERTIFICATE = ITEMS.registerSimpleItem("order_reputation_certificate", new Item.Properties().stacksTo(1).rarity(Rarity.UNCOMMON).component(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true));
+    public static final DeferredItem<SwordItem> SIGMA_MAN_SWORD = ITEMS.registerItem("sigma_man_sword", properties -> new SwordItem(Tiers.IRON, properties.attributes(SwordItem.createAttributes(Tiers.IRON, 3.0F, -2.4F))));
+    public static final DeferredItem<SequencedAssemblyItem> SUSHI_UNROLLEDROLL = ITEMS.registerItem("sushi_unrolledroll", SequencedAssemblyItem::new);
+    public static final DeferredItem<Item> ANDESITE_STRUCTURE_COMPONENT = simpleItem("andesite_structure_component");
+    public static final DeferredItem<Item> COPPER_FLUID_COMPONENT = simpleItem("copper_fluid_component");
+    public static final DeferredItem<Item> BRASS_CONTROL_COMPONENT = simpleItem("brass_control_component");
+    public static final DeferredItem<Item> KINETIC_TRANSMISSION_COMPONENT = simpleItem("kinetic_transmission_component");
+    public static final DeferredItem<Item> SEALED_JOINT_COMPONENT = simpleItem("sealed_joint_component");
+    public static final DeferredItem<Item> LOGIC_COMPONENT = simpleItem("logic_component");
+    public static final DeferredItem<Item> ORBITAL_TELEMETRY_SCANNER = tooltipItem("orbital_telemetry_scanner", new Item.Properties().stacksTo(1).rarity(Rarity.RARE), "tooltip.createdelight.orbital_telemetry_scanner.1", "tooltip.createdelight.orbital_telemetry_scanner.2");
+    public static final DeferredItem<Item> FOLDED_MAPPING_SATELLITE = tooltipItem("folded_mapping_satellite", new Item.Properties().stacksTo(1).rarity(Rarity.RARE), "tooltip.createdelight.folded_mapping_satellite.1", "tooltip.createdelight.folded_mapping_satellite.2");
+    public static final DeferredItem<Item> SATELLITE_NAVIGATION_DATA_CARD = tooltipItem("satellite_navigation_data_card", new Item.Properties().stacksTo(1).rarity(Rarity.UNCOMMON), "tooltip.createdelight.satellite_navigation_data_card.1", "tooltip.createdelight.satellite_navigation_data_card.2", "tooltip.createdelight.satellite_navigation_data_card.3");
 
     // 批量注册的食品中间件。
     public static final List<DeferredItem<Item>> COOKIE_DOUGH_ITEMS = registerCookieDoughItems(List.of(COOKIE_DOUGH_ITEM_NAMES));
@@ -357,6 +414,18 @@ public final class ModItems {
 
     private static DeferredItem<Item> unstackableItem(String name) {
         return ITEMS.registerSimpleItem(name, new Item.Properties().stacksTo(1));
+    }
+
+    private static DeferredItem<Item> tooltipItem(String name, Item.Properties properties, String... tooltipKeys) {
+        return ITEMS.register(name, () -> new Item(properties) {
+            @Override
+            public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
+                super.appendHoverText(stack, context, tooltip, flag);
+                for (String key : tooltipKeys) {
+                    tooltip.add(Component.translatable(key));
+                }
+            }
+        });
     }
 
     private static DeferredItem<Item> rawFood(String name, int nutrition, float saturation) {

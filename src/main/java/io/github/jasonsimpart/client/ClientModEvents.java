@@ -4,6 +4,7 @@ import com.simibubi.create.foundation.block.connected.SimpleCTBehaviour;
 import com.simibubi.create.foundation.data.CreateRegistrate;
 import io.github.jasonsimpart.CreateDelightCore;
 import io.github.jasonsimpart.client.tetra.TetraEnergyBarRenderer;
+import io.github.jasonsimpart.client.tetra.TetraBlackKnightStatsBars;
 import io.github.jasonsimpart.registry.ModBlocks;
 import io.github.jasonsimpart.registry.ModFluids;
 import io.github.jasonsimpart.registry.ModItems;
@@ -73,6 +74,7 @@ public final class ClientModEvents {
             });
             registerWaystonesMoneyRenderer();
             registerEclipticSeasonsGrowthDetectorParticles();
+            TetraBlackKnightStatsBars.register();
         });
     }
 

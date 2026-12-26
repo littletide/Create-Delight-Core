@@ -18,7 +18,6 @@ import net.minecraft.resources.ResourceLocation;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.neoforged.neoforge.common.NeoForge;
-import net.minecraft.world.item.ItemStack;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -76,15 +75,8 @@ public final class MbdCompat {
     private static void structureFormed(MachineStructureFormedEvent event) {
         if (!event.machine.getDefinition().id().equals(id("alloy_electric_furnace"))) return;
         if (event.machine.getTraitByName("forged_steel_import_item_slot") instanceof ItemSlotCapabilityTrait input) {
-            var storage = input.storage;
-            // Preserve the old filter: a full matching stack blocks further insertion.
-            storage.setFilter(stack -> {
-                for (int slot = 0; slot < storage.getSlots(); slot++) {
-                    var existing = storage.getStackInSlot(slot);
-                    if (ItemStack.isSameItemSameComponents(stack, existing) && existing.getCount() >= 64) return false;
-                }
-                return true;
-            });
+            // 独占容量：同种物品只能占一个输入槽（取代旧的「满 64 才拦」filter，旧 filter 拦不住 58+6 跨槽）。
+            MbdDistinctItemHelper.enable(input.storage);
         }
     }
 

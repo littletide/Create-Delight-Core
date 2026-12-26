@@ -12,6 +12,8 @@ import io.github.jasonsimpart.content.block.JellyBlock;
 import io.github.jasonsimpart.content.block.LunaSoilBlock;
 import io.github.jasonsimpart.content.block.LunaSoilFarmlandBlock;
 import io.github.jasonsimpart.content.block.PhantomCompostBlock;
+import io.github.jasonsimpart.content.block.PizzaBlock;
+import io.github.jasonsimpart.content.block.RawPizzaBlock;
 import io.github.jasonsimpart.content.block.SyrupBlock;
 import io.github.jasonsimpart.content.item.FlowerClusterBlockItem;
 import io.github.jasonsimpart.content.item.JellyBottleItem;
@@ -152,6 +154,23 @@ public final class ModBlocks {
                                     .mapColor(MapColor.WOOD)
                                     .strength(3.0F, 1200.0F)
                                     .sound(SoundType.WOOD)));
+
+    // ===== 1.20.1 移植：披萨（bakeries-1.21.1 已无 PizzaBlock/RawPizzaBlock，由 CDC 本体承载） =====
+
+    public static final DeferredBlock<RawPizzaBlock> RAW_VEGETABLE_PIZZA = rawPizza("raw_vegetable_pizza");
+    public static final DeferredBlock<PizzaBlock> VEGETABLE_PIZZA = pizza("vegetable_pizza", ModItems.VEGETABLE_PIZZA_SLICE);
+    public static final DeferredBlock<RawPizzaBlock> RAW_MEATLOVERS_PIZZA = rawPizza("raw_meatlovers_pizza");
+    public static final DeferredBlock<PizzaBlock> MEATLOVERS_PIZZA = pizza("meatlovers_pizza", ModItems.MEATLOVERS_PIZZA_SLICE);
+    public static final DeferredBlock<RawPizzaBlock> RAW_NETHER_PIZZA = rawPizza("raw_nether_pizza");
+    public static final DeferredBlock<PizzaBlock> NETHER_PIZZA = pizza("nether_pizza", ModItems.NETHER_PIZZA_SLICE);
+
+    private static DeferredBlock<RawPizzaBlock> rawPizza(String name) {
+        return registerBlock(name, () -> new RawPizzaBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.CAKE)), new Item.Properties().stacksTo(16));
+    }
+
+    private static DeferredBlock<PizzaBlock> pizza(String name, Supplier<? extends Item> sliceItem) {
+        return registerBlock(name, () -> new PizzaBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.CAKE), sliceItem));
+    }
 
     private static BlockBehaviour.Properties humidityProperties() {
         return BlockBehaviour.Properties.ofFullCopy(Blocks.IRON_BLOCK)

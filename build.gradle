@@ -182,6 +182,10 @@ dependencies {
     implementation("curse.maven:create-liquid-fuel-840734:${createliquidfuel_file_id}")
     compileOnly("mezz.jei:jei-${minecraft_version}-common-api:${jei_version}")
     compileOnly("mezz.jei:jei-${minecraft_version}-neoforge-api:${jei_version}")
+    // 铁砧/奥术铁砧汇总页 mixin 需要 JEI 内部类（gui.recipes.*），API jar 不含这些类；移植期从整合包 mods 编译
+    if (packModsDir != null) {
+        compileOnly files("${packModsDir}/jei-full-19.76.1.484.jar")
+    }
     runtimeOnly("mezz.jei:jei-${minecraft_version}-neoforge:${jei_version}")
     compileOnly("curse.maven:jade-324717:${jade_file_id}")
     runtimeOnly("curse.maven:jade-324717:${jade_file_id}")
@@ -210,6 +214,7 @@ dependencies {
     // 移植期兼容模组：对应 jar 只在整合包 mods 目录里，需要 packModsDir
     if (packModsDir != null) {
         compileOnly files("${packModsDir}/sophisticatedcore-1.21.1-1.5.25.2451.jar")
+        compileOnly files("${packModsDir}/Quark-4.1-488.jar") // quark
         compileOnly files("${packModsDir}/sophisticatedbackpacks-1.21.1-3.26.19.2243.jar")
     }
     runtimeOnly("curse.maven:multiblocked2-1104057:8351447")
@@ -342,6 +347,8 @@ if (mcLibListFile.exists()) {
 // 移植期间本地诊断用：放开 javac 的错误上限（默认 100 会截断，后面的错误会被掩盖）。
 tasks.withType(JavaCompile).configureEach {
     options.compilerArgs += ['-Xmaxerrs', '3000']
+    // 编译期用整合包内 19.76 的 JEI 内部类，其余 JEI API 来自 19.57 缓存，removal 告警统一压掉
+    options.compilerArgs += ['-Xlint:-removal']
 }
 
 // 1.20.1 移植：第三方 mod 编译依赖（jar 取自整合包 mods 目录，仅编译期使用）
@@ -350,11 +357,11 @@ if (packModsDir == null) {
     logger.warn('[CDC] packModsDir 未设置：整合包内第三方 mod 的 compileOnly 依赖全部跳过，编译预期失败。')
 } else {
 dependencies {
-    compileOnly files("${packModsDir}/alexscavesup-0.1.1.jar") // alexs-caves
+    compileOnly files("${packModsDir}/alexscaves-up-0.1.5.jar") // alexs-caves
     compileOnly files("${packModsDir}/ApothicAttributes-1.21.1-2.11.0.jar") // apothic-attributes
     compileOnly files("${packModsDir}/BrewinAndChewin-neoforge-4.5.0+1.21.1.jar") // brewin-and-chewin
     compileOnly files("${packModsDir}/casualnessdelight-0.6.jar") // casualness_delight
-    compileOnly files("${packModsDir}/citadelup-0.1.9.jar") // citadel
+    compileOnly files("${packModsDir}/citadel-up-0.2.2.jar") // citadel
     compileOnly files("${packModsDir}/collectorsreap-1.21.1-1.5.5.jar") // collectors-reap
     compileOnly files("${packModsDir}/ConstructionWandsRevived-1.21.1-4.0.5-NeoForge.jar") // constructionwand
     compileOnly files("${packModsDir}/cosmopolitan-1.5.6-neoforge-1.21.1.jar") // cosmopolitan
@@ -394,6 +401,7 @@ dependencies {
     compileOnly files("${packModsDir}/refurbished_furniture-neoforge-1.21.1-1.0.22.jar") // refurbished-furniture
     compileOnly files("${packModsDir}/neoforge-runiclib-1.21.1-5.0.7.jar") // runiclib
     compileOnly files("${packModsDir}/solcarrot-1.21.1-1.16.6.jar") // solcarrot
+        compileOnly files("${packModsDir}/Quark-4.1-488.jar") // quark
     compileOnly files("${packModsDir}/sophisticatedbackpacks-1.21.1-3.26.19.2243.jar") // sophisticated-backpacks
     compileOnly files("${packModsDir}/sophisticatedcore-1.21.1-1.5.25.2451.jar") // sophisticated-core
     compileOnly files("${packModsDir}/supplementaries-1.21.1-4.0.2-neoforge.jar") // supplementaries

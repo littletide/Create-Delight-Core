@@ -1,7 +1,7 @@
 package io.github.jasonsimpart.mixin.minecraft;
 
-import com.github.alexmodguy.alexscaves.server.item.ACItemRegistry;
-import com.github.alexmodguy.alexscaves.server.item.SackOfSatingItem;
+import com.alexscaves.server.item.ACItemRegistry;
+import com.alexscaves.server.item.SackOfSatingItem;
 import com.iafenvoy.iceandfire.registry.IafItems;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;

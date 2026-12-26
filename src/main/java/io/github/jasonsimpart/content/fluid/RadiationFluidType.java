@@ -1,7 +1,7 @@
 package io.github.jasonsimpart.content.fluid;
 
-import com.github.alexmodguy.alexscaves.server.misc.ACSoundRegistry;
-import com.github.alexmodguy.alexscaves.server.potion.ACEffectRegistry;
+import com.alexscaves.server.misc.ACSoundRegistry;
+import com.alexscaves.server.potion.ACEffectRegistry;
 import com.simibubi.create.AllFluids;
 import io.github.jasonsimpart.registry.ModDamageTypes;
 import net.minecraft.core.BlockPos;

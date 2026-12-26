@@ -43,13 +43,13 @@ public final class AlcoholJeedClientRecipes {
     }
 
     private static void addAlcoholRecipes(RecipeSerializer<?> serializer, RecipeManager manager, List<RecipeHolder<?>> recipes) {
-        var drunkRecipeId = id("createdelight:jeed/alcohol/drunk");
+        var drunkRecipeId = id("createdelightcore:jeed/alcohol/drunk");
         if (manager.byKey(drunkRecipeId).isEmpty()) {
             var provider = provider(serializer, drunkRecipeId);
             if (provider != null) recipes.add(provider);
         }
         for (var entry : AlcoholDrinks.tooltipEffectSources().entrySet()) {
-            var recipeId = id("createdelight:jeed/alcohol/native/" + entry.getKey().replace(':', '/'));
+            var recipeId = id("createdelightcore:jeed/alcohol/native/" + entry.getKey().replace(':', '/'));
             if (manager.byKey(recipeId).isPresent()) continue;
             JsonObject json = new JsonObject();
             json.addProperty("type", "jeed:effect_provider");
@@ -67,7 +67,7 @@ public final class AlcoholJeedClientRecipes {
         json.addProperty("type", "jeed:effect_provider");
         json.addProperty("effect", "youkaishomecoming:drunk");
         JsonArray providers = new JsonArray();
-        providers.add(source("#createdelight:order/wine"));
+        providers.add(source("#createdelightcore:order/wine"));
         // Startup profiles also cover standalone Core tests without the pack's order tags.
         for (String source : AlcoholDrinks.sources()) providers.add(source(source));
         JsonArray fluids = new JsonArray();

@@ -87,8 +87,8 @@ public final class FluidInteractions {
         add(ModFluids.MOLTEN_FIRE_STEEL.fluidType().get(), blockSupplier("iceandfire", "dragonsteel_fire_block"));
         add(ModFluids.MOLTEN_ICE_STEEL.fluidType().get(), blockSupplier("iceandfire", "dragonsteel_ice_block"));
         add(ModFluids.MOLTEN_LIGHTNING_STEEL.fluidType().get(), blockSupplier("iceandfire", "dragonsteel_lightning_block"));
-        add(ModFluids.MOLTEN_AZURE_NEODYMIUM.fluidType().get(), blockSupplier("alexscavesup", "block_of_azure_neodymium"));
-        add(ModFluids.MOLTEN_SCARLET_NEODYMIUM.fluidType().get(), blockSupplier("alexscavesup", "block_of_scarlet_neodymium"));
+        add(ModFluids.MOLTEN_AZURE_NEODYMIUM.fluidType().get(), blockSupplier("alexscaves", "block_of_azure_neodymium"));
+        add(ModFluids.MOLTEN_SCARLET_NEODYMIUM.fluidType().get(), blockSupplier("alexscaves", "block_of_scarlet_neodymium"));
         add(ModFluids.MOLTEN_QUARTZ_GLASS.fluidType().get(), blockSupplier("ae2", "quartz_glass"));
         add(ModFluids.MOLTEN_QUARTZ_VIBRANT_GLASS.fluidType().get(), blockSupplier("ae2", "quartz_vibrant_glass"));
 

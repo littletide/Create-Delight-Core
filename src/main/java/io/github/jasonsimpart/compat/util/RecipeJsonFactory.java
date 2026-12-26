@@ -4,6 +4,9 @@ import com.google.gson.JsonObject;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.JsonOps;
 import io.github.jasonsimpart.CreateDelightCore;
+import net.minecraft.core.RegistryAccess;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.RegistryOps;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeHolder;
@@ -21,7 +24,9 @@ public final class RecipeJsonFactory {
 
     @Nullable
     public static RecipeHolder<?> create(RecipeSerializer<?> serializer, ResourceLocation id, JsonObject json) {
-        DataResult<? extends Recipe<?>> result = serializer.codec().codec().parse(JsonOps.INSTANCE, json);
+        RegistryAccess registryAccess = RegistryAccess.fromRegistryOfRegistries(BuiltInRegistries.REGISTRY);
+        RegistryOps<com.google.gson.JsonElement> ops = RegistryOps.create(JsonOps.INSTANCE, registryAccess);
+        DataResult<? extends Recipe<?>> result = serializer.codec().codec().parse(ops, json);
         Recipe<?> recipe = result.result().orElse(null);
         if (recipe == null) {
             CreateDelightCore.LOGGER.warn("[CDCore] Could not build synthetic recipe {} ({}): {}", id,

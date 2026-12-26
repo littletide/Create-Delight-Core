@@ -1,0 +1,23 @@
+{
+  "type": "create:compacting",
+  "heat_requirement": "superheated",
+  "ingredients": [
+    {
+      "item": "createdelightcore:dark_flame_ingot"
+    },
+    {
+      "item": "alexscaves:tesla_bulb"
+    },
+    {
+      "type": "neoforge:single",
+      "amount": 250,
+      "fluid": "createdelightcore:lightning_dragon_blood"
+    }
+  ],
+  "results": [
+    {
+      "id": "createdelightcore:rage_soul_ingot",
+      "count": 1
+    }
+  ]
+}
