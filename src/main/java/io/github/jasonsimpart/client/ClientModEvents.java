@@ -40,11 +40,13 @@ public final class ClientModEvents {
         modEventBus.addListener(ClientModEvents::registerBlockEntityRenderers);
         modEventBus.addListener(ClientModEvents::registerMenuScreens);
         modEventBus.addListener(ClientModEvents::registerGuiLayers);
+        modEventBus.addListener(ClientModEvents::registerClientReloadListeners);
         NeoForge.EVENT_BUS.addListener(QuickReloadKeyHandler::onKeyInput);
         DisabledCreativeTabsClient.register();
         ChainCasingInput.register();
         NeoForge.EVENT_BUS.addListener(MigrationTooltips::append);
         NeoForge.EVENT_BUS.addListener(PackItemTooltips::append);
+        NeoForge.EVENT_BUS.addListener(io.github.jasonsimpart.client.order.OrderClientTooltips::append);
         // 原 client_scripts/tooltip/tavern_base_colors.js：酒馆调酒原料的颜色/品质 tooltip
         if (OptionalMods.allLoaded(ModIds.KALEIDOSCOPE_TAVERN, ModIds.QUALITY_FOOD)) {
             NeoForge.EVENT_BUS.addListener(
@@ -58,6 +60,7 @@ public final class ClientModEvents {
             io.github.jasonsimpart.network.SyncFoodValuesPayload.clearClientValues();
             io.github.jasonsimpart.network.ClientDifficultyCache.clear();
             // 1.20.1 的 FuelCacheClientEvents：退出时清掉燃料缓存与护目镜倒计时，避免换服后显示旧数据。
+            io.github.jasonsimpart.network.ClientOrderMarketCache.clear();
             io.github.jasonsimpart.network.ClientFuelCache.COOLER_MAP.clear();
             io.github.jasonsimpart.network.ClientFuelCache.BURNER_MAP.clear();
             io.github.jasonsimpart.util.GoggleBurnTimeTicker.clear();
@@ -83,6 +86,12 @@ public final class ClientModEvents {
             registerEclipticSeasonsGrowthDetectorParticles();
             TetraBlackKnightStatsBars.register();
         });
+    }
+
+    private static void registerClientReloadListeners(
+            net.neoforged.neoforge.client.event.RegisterClientReloadListenersEvent event) {
+        // 订单数据原本只在服务端 AddReloadListenerEvent 注册；远程客户端 tooltip 需要本地也加载一份。
+        event.registerReloadListener(io.github.jasonsimpart.content.order.data.OrderDataManager.INSTANCE);
     }
 
     /** 1.20.1 用 MenuScreens#register；1.21.1 该方法私有，改走 RegisterMenuScreensEvent。 */
@@ -115,6 +124,15 @@ public final class ClientModEvents {
 
     private static void registerItemDecorations(RegisterItemDecorationsEvent event) {
         TetraEnergyBarRenderer.register(event);
+
+        // 原 client_scripts/render/herbal_cookie.js：用 DataComponents 读取 Cosmopolitan 草本曲奇效果图标
+        var herbalCookieDecorator = new io.github.jasonsimpart.client.cosmopolitan.HerbalCookieEffectDecorator();
+        net.minecraft.core.registries.BuiltInRegistries.ITEM
+                .getOptional(ResourceLocation.fromNamespaceAndPath("cosmopolitan", "herbal_cookie"))
+                .ifPresent(item -> event.register(item, herbalCookieDecorator));
+        net.minecraft.core.registries.BuiltInRegistries.ITEM
+                .getOptional(ResourceLocation.fromNamespaceAndPath("createdelightcore", "herbal_cookie_dough"))
+                .ifPresent(item -> event.register(item, herbalCookieDecorator));
 
         // 构形模块右上角的目标方块预览（1.20.1 由 ClientModEventHandler 注册）。
         var moduleDecorator = new io.github.jasonsimpart.content.configuration.ConfigurationModuleItemDecorator();

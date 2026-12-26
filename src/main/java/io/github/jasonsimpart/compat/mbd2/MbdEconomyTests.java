@@ -245,23 +245,24 @@ public final class MbdEconomyTests {
             storage.setStackInSlot(0, new ItemStack(Items.CARROT, 8));
             storage.setStackInSlot(1, new ItemStack(Items.CARROT, 1));
             storage.setStackInSlot(2, new ItemStack(Items.STONE, 8));
-            helper.assertTrue(!MbdSellBin.sell(machine, player, (money, simulate) -> money) && storage.getStackInSlot(0).getCount() == 8,
+            helper.assertTrue(!MbdSellBin.sell(machine, player, (money, simulate) -> money)
+                            && storage.getStackInSlot(0).getCount() == 8 && storage.getStackInSlot(1).getCount() == 1,
                     "Failed payment is retryable and must retain the offered goods");
             helper.assertTrue(MbdSellBin.sell(machine, player), "A recovered payment handler permits a retry on the same day");
-            helper.assertTrue(storage.getStackInSlot(0).isEmpty(), "Successful payment must consume sold food");
-            helper.assertTrue(storage.getStackInSlot(1).getCount() == 1 && storage.getStackInSlot(2).getCount() == 8,
-                    "Do not consume low-value stacks or non-food");
+            helper.assertTrue(storage.getStackInSlot(0).isEmpty() && storage.getStackInSlot(1).isEmpty(),
+                    "Successful payment must consume every food stack whose total value reaches 1");
+            helper.assertTrue(storage.getStackInSlot(2).getCount() == 8, "Do not consume non-food");
             long paid = 0;
             for (var coin : player.getInventory().items) {
                 if (coin.isEmpty()) continue;
                 var value = io.github.lightman314.lightmanscurrency.api.money.value.builtin.CoinValue.fromItemOrValue(coin.getItem(), coin.getCount());
                 if (value instanceof io.github.lightman314.lightmanscurrency.api.money.value.builtin.CoinValue coins) paid += coins.getCoreValue() * coin.getCount();
             }
-            helper.assertTrue(paid == 8, "Pay exactly eight base-value units, never pay for retained food; actual=" + paid);
+            helper.assertTrue(paid == 9, "Pay exactly nine base-value units, never pay for retained non-food; actual=" + paid);
             int coinCount = player.getInventory().items.stream().mapToInt(ItemStack::getCount).sum();
             MbdSellBin.sell(machine, player);
             helper.assertTrue(player.getInventory().items.stream().mapToInt(ItemStack::getCount).sum() == coinCount,
-                    "A retained one-unit stack must not generate repeated free payouts");
+                    "An empty sell bin must not generate repeated free payouts");
             helper.succeed();
         });
     }

@@ -58,17 +58,13 @@ final class MbdSellBin {
         for (int slot = 0; slot < inventory.getSlots(); slot++) {
             var stack = inventory.getStackInSlot(slot);
             double price = MbdFoodEconomy.price(stack) * stack.getCount();
-            // The old script paid <=1-value stacks without consuming them. Keep those unsold.
-            if (!Double.isFinite(price) || price <= 1) continue;
+            // KJS 原版阈值：slotValue >= 1 才出售；低于 1 的部分留箱。
+            if (!Double.isFinite(price) || price < 1) continue;
             if (inventory.extractItem(slot, stack.getCount(), true).getCount() != stack.getCount()) continue;
             slots.add(slot);
             amount += price;
-            String stars = "";
-            if (net.neoforged.fml.ModList.get().isLoaded(ModIds.QUALITY_FOOD)) {
-                var quality = io.github.jasonsimpart.compat.qualityfood.QualityFoodCompat.getQualityData(stack);
-                if (quality != null && quality.level() > 0) stars = " " + "★".repeat(Math.min(quality.level(), 3));
-            }
-            receipt.add(stack.getHoverName().copy().append(stars).append(" ×" + stack.getCount() + " ").append(MbdFoodEconomy.text(MbdFoodEconomy.money(price))));
+            receipt.add(stack.getHoverName().copy().append(" ").append(
+                    io.github.jasonsimpart.content.order.OrderCoinText.formatBaseValue(price)));
         }
         var money = MbdFoodEconomy.money(amount);
         if (slots.isEmpty()) return true;
@@ -80,10 +76,15 @@ final class MbdSellBin {
         for (var coin : MbdFoodEconomy.coins(remainder)) if (!player.getInventory().add(coin)) player.drop(coin, false);
         machine.getHolder().setChanged();
         player.connection.send(new ClientboundSetTitleTextPacket(Component.translatable("message.createdelight.sell_bin_hint").withStyle(ChatFormatting.GOLD)));
-        player.connection.send(new ClientboundSetSubtitleTextPacket(MbdFoodEconomy.text(money)));
-        player.sendSystemMessage(Component.translatable("message.createdelightcore.sell_bin_receipt").withStyle(ChatFormatting.GOLD));
+        player.connection.send(new ClientboundSetSubtitleTextPacket(
+                io.github.jasonsimpart.content.order.OrderCoinText.formatBaseValue(amount).withStyle(ChatFormatting.GOLD)));
+        // 1.20.1 sell_bin.js 的出货单版式（手工分隔线 + KJS 硬币文本）
+        player.sendSystemMessage(Component.literal("§f             §6出货单  §r"));
+        player.sendSystemMessage(Component.literal("§e-----------------------"));
         receipt.forEach(player::sendSystemMessage);
-        player.sendSystemMessage(Component.translatable("message.createdelight.sell_bin_total", MbdFoodEconomy.text(money)));
+        player.sendSystemMessage(Component.translatable("message.createdelight.sell_bin_total",
+                io.github.jasonsimpart.content.order.OrderCoinText.formatBaseValue(amount)));
+        player.sendSystemMessage(Component.literal("§e-----------------------"));
         var sound = net.minecraft.core.registries.BuiltInRegistries.SOUND_EVENT.getOptional(net.minecraft.resources.ResourceLocation.parse("iceandfire:gold_pile_step"));
         sound.ifPresent(value -> player.playNotifySound(value, net.minecraft.sounds.SoundSource.BLOCKS, 1, 1));
         return true;

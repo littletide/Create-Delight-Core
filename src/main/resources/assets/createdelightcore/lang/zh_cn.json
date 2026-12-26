@@ -1,4 +1,8 @@
 {
+  "rarity.common": "普通",
+  "rarity.uncommon": "优秀",
+  "rarity.rare": "稀有",
+  "rarity.epic": "史诗",
   "block.createdelight.greenhouse_builder": "温室搭建机",
   "block.createdelight.sell_bin": "出货箱",
   "block.createdelightcore.aegis_wine": "神佑白葡萄酒",
@@ -661,6 +665,7 @@
   "item.createdelightcore.oxygen_tank": "氧气罐",
   "item.createdelightcore.pale_steel_needle": "苍白钢针",
   "item.createdelightcore.paper_pulp_bucket": "纸浆桶",
+  "item.createdelightcore.herbal_cookie_dough": "草本曲奇面团",
   "item.createdelightcore.paw_cookie_dough": "猫爪曲奇面团",
   "item.createdelightcore.persimmon_cookie_dough": "柿曲奇面团",
   "item.createdelightcore.phase_transition_iron": "β-正交晶系六方铁",

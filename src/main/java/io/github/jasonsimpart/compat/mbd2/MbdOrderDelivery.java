@@ -122,6 +122,10 @@ final class MbdOrderDelivery {
         var holder = segment.stream().filter(cloth -> cloth.manuallyAddedItems.stream().anyMatch(stack -> stack == order))
                 .findFirst().orElse(null);
         if (holder == null) return false;
+        // 新版订单（orderGrade/generationSpec）与声望、市场、条款体系由 KJS order_deliverer.js 结算；
+        // 经典 MBD 订单才走这里的旧结算逻辑，避免同一订单被两边同时结算。
+        var legacyProbe = MbdOrders.info(order);
+        if (legacyProbe.contains("orderGrade") || legacyProbe.contains("generationSpec")) return true;
         long day = level.getDayTime() / 24000;
         var data = machine.getCustomData();
         var completed = data.getCompound("settledSegments");

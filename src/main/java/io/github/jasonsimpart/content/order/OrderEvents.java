@@ -33,6 +33,7 @@ public final class OrderEvents {
         NeoForge.EVENT_BUS.addListener(OrderEvents::preventActiveSupplyTableBreak);
         NeoForge.EVENT_BUS.addListener(OrderEvents::addReloadListeners);
         NeoForge.EVENT_BUS.addListener(OrderEvents::refreshModulesOnDatapackSync);
+        OrderSyncEvents.register();
     }
 
     private static void discoverSupplyCatalogItems(PlayerTickEvent.Post event) {

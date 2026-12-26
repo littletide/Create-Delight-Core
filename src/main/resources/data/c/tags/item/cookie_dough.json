@@ -1,4 +1,4 @@
-﻿{
+{
   "replace": false,
   "values": [
     "createdelightcore:persimmon_cookie_dough",
@@ -13,7 +13,8 @@
     "createdelightcore:lime_cookie_dough",
     "createdelightcore:chorus_cookie_dough",
     "createdelightcore:bat_cookie_dough",
-    "createdelightcore:paw_cookie_dough"
+    "createdelightcore:paw_cookie_dough",
+    "createdelightcore:herbal_cookie_dough"
   ]
 }
 

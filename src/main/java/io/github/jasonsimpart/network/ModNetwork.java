@@ -55,7 +55,10 @@ public final class ModNetwork {
                 .playToClient(SyncOrderBoardPacket.TYPE, SyncOrderBoardPacket.STREAM_CODEC,
                         SyncOrderBoardPacket::handle)
                 .playToClient(SyncOrderCandidatesPacket.TYPE, SyncOrderCandidatesPacket.STREAM_CODEC,
-                        SyncOrderCandidatesPacket::handle);
+                        SyncOrderCandidatesPacket::handle)
+                // 原 server_scripts/ported_cdr/custom/system.js：订单市场饱和度 + 客户端声望同步
+                .playToClient(SyncOrderMarketPayload.TYPE, SyncOrderMarketPayload.STREAM_CODEC,
+                        SyncOrderMarketPayload::handle);
     }
 
     private static void syncCreativeTabs(OnDatapackSyncEvent event) {

@@ -1,4 +1,8 @@
 {
+  "rarity.common": "Common",
+  "rarity.uncommon": "Uncommon",
+  "rarity.rare": "Rare",
+  "rarity.epic": "Epic",
   "block.createdelight.greenhouse_builder": "Greenhouse Builder",
   "block.createdelightcore.aegis_wine": "Aegis Wine",
   "block.createdelightcore.alloy_electric_furnace": "Alloy Electric Furnace",
@@ -659,6 +663,7 @@
   "item.createdelightcore.oxygen_tank": "Oxygen Tank",
   "item.createdelightcore.pale_steel_needle": "Pale Steel Needle",
   "item.createdelightcore.paper_pulp_bucket": "Paper Pulp Bucket",
+  "item.createdelightcore.herbal_cookie_dough": "Herbal Cookie Dough",
   "item.createdelightcore.paw_cookie_dough": "Paw Cookie Dough",
   "item.createdelightcore.persimmon_cookie_dough": "Persimmon Cookie Dough",
   "item.createdelightcore.phase_transition_iron": "Beta-Orthorhombic Hexagonal Iron",

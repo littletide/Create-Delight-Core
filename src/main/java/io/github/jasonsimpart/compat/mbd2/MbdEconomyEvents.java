@@ -25,7 +25,7 @@ final class MbdEconomyEvents {
     static void register() {
         MbdSellBin.register();
         MbdOrderDelivery.register();
-        NeoForge.EVENT_BUS.addListener(MbdEconomyEvents::open);
+        // unopened_order 开封/盖章/条款/声望凭证右键已移交 OrderSyncEvents（Java 版 KJS server system.js）。
         NeoForge.EVENT_BUS.addListener(MbdEconomyEvents::auction);
         NeoForge.EVENT_BUS.addListener(MbdEconomyEvents::started);
         NeoForge.EVENT_BUS.addListener(MbdEconomyEvents::sync);
@@ -49,30 +49,6 @@ final class MbdEconomyEvents {
     }
     private static void clonePlayer(PlayerEvent.Clone event) {
         event.getEntity().getPersistentData().putInt("order_reputation", event.getOriginal().getPersistentData().getInt("order_reputation"));
-    }
-    private static void open(PlayerInteractEvent.RightClickItem event) {
-        if (!event.getItemStack().is(ModItems.UNOPENED_ORDER.get())) return;
-        event.setCanceled(true);
-        event.setCancellationResult(InteractionResult.sidedSuccess(event.getLevel().isClientSide));
-        if (event.getLevel().isClientSide) return;
-        var info = MbdOrders.create(event.getEntity());
-        if (info.isEmpty()) return;
-        var order = ModItems.ORDER.toStack();
-        var data = new net.minecraft.nbt.CompoundTag();
-        data.put("createdelightOrderInfo", info);
-        order.set(DataComponents.CUSTOM_DATA, CustomData.of(data));
-        if (event.getItemStack().getCount() == 1) {
-            event.getEntity().setItemInHand(event.getHand(), order);
-            return;
-        }
-        if (!event.getEntity().getInventory().add(order)) {
-            var player = event.getEntity();
-            var entity = new net.minecraft.world.entity.item.ItemEntity(event.getLevel(), player.getX(), player.getY(), player.getZ(), order);
-            entity.setDefaultPickUpDelay();
-            entity.setTarget(player.getUUID());
-            if (!event.getLevel().addFreshEntity(entity)) return;
-        }
-        event.getItemStack().shrink(1);
     }
     private static void auction(LevelTickEvent.Post event) {
         var level = event.getLevel();

@@ -34,44 +34,8 @@ public final class MbdEconomyTooltip {
             lines.add(Component.translatable(Screen.hasControlDown() ? "tooltip.createdelight.hold_ctrl" : "tooltip.createdelight.hold_ctrl_to_see_more_info"));
             if (Screen.hasControlDown()) lines.add(Component.translatable("tooltip.createdelight.ctrl_sell_bin", MbdFoodEconomy.text(MbdFoodEconomy.money(1))));
         }
-        var categories = Component.empty();
-        stack.getTags().filter(tag -> tag.location().getNamespace().equals("createdelightcore") && tag.location().getPath().startsWith("order/"))
-                .forEach(tag -> {
-                    String category = tag.location().getPath().substring(6);
-                    if (!MbdOrders.DATA.getAsJsonObject("categories").has(category)) return;
-                    categories.append(Component.translatable("tooltip.createdelight.order.entries." + category)).append("-")
-                            .append(Component.translatable("tooltip.createdelight.order.tier." + MbdOrders.quality(stack, category))).append(" ");
-                });
-        if (!categories.getSiblings().isEmpty()) lines.add(categories);
-        if (!stack.is(ModItems.ORDER.get())) return;
-        var info = MbdOrders.info(stack);
-        var customer = MbdOrders.customer(info);
-        if (customer == null) return;
-        lines.add(Component.translatable("tooltip.createdelight.order.title", Component.translatable("tooltip.createdelight.order.customer." + info.getString("type"))));
-        String rarity = customer.get("rarity").getAsString();
-        lines.add(Component.translatable("rarity." + rarity.toLowerCase(java.util.Locale.ROOT)).withStyle(Rarity.valueOf(rarity).color()));
-        lines.add(Component.empty());
-        lines.add(Component.translatable("tooltip.createdelight.order.require.title"));
-        var entries = info.getList("entries", Tag.TAG_COMPOUND);
-        for (var raw : entries) {
-            var entry = (CompoundTag) raw;
-            String id = entry.getString("id");
-            var category = MbdOrders.DATA.getAsJsonObject("categories").getAsJsonObject(id);
-            if (category == null) continue;
-            int count = entry.getInt("count"), base = category.get("base_count").getAsInt();
-            var name = Component.translatable("tooltip.createdelight.order.entries." + id);
-            var quality = Component.translatable("tooltip.createdelight.order.tier." + entry.getInt("minQuality"));
-            lines.add(Screen.hasShiftDown()
-                    ? Component.translatable("tooltip.createdelight.order.require.entry_shift", name, count, quality, base, String.format(java.util.Locale.ROOT, "%.2f", count / (double) base))
-                    : Component.translatable("tooltip.createdelight.order.require.entry", name, count, quality));
-        }
-        lines.add(Component.empty());
-        lines.add(Component.translatable("tooltip.createdelight.order.reward.title"));
-        var reward = customer.getAsJsonArray("reward");
-        String path = reward == null ? "orders/" + info.getString("type") : reward.get(0).getAsString().split(":", 2)[1];
-        lines.add(Component.translatable("tooltip.createdelight.order.reward.entry", entries.size() * (reward == null ? 1 : reward.get(1).getAsInt()),
-                Component.translatable("tooltip.createdelight.order.reward." + path)));
-        lines.add(MbdFoodEconomy.text(MbdFoodEconomy.money(MbdOrders.money(info))));
+        // 订单/草稿/印章/条款/声望凭证与订单属性 tooltip 已由 Java 版 OrderClientTooltips 接管；
+        // 这里只保留食物回收价格与 sell_bin 操作提示。
     }
     private static String itemId(net.minecraft.world.item.ItemStack stack) {
         return net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(stack.getItem()).toString();
