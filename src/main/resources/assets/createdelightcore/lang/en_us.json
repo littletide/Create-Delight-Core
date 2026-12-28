@@ -1465,5 +1465,10 @@
   "item.createdelightcore.orbital_telemetry_scanner": "Orbital Telemetry Scanner",
   "item.createdelightcore.folded_mapping_satellite": "Folded Mapping Satellite",
   "item.createdelightcore.satellite_navigation_data_card": "Satellite Navigation Data Card",
-  "itemGroup.createdelightcore.tetra_modul": "Tetra Modules"
+  "itemGroup.createdelightcore.tetra_modul": "Tetra Modules",
+  "jei.createdelightcore.chromeware.blueprint.badge.unlocked": "Unlocked",
+  "jei.createdelightcore.chromeware.blueprint.badge.locked": "Blueprint",
+  "jei.createdelightcore.chromeware.blueprint.unlocked": "Blueprint unlocked in Cybernet",
+  "jei.createdelightcore.chromeware.blueprint.required": "Requires blueprint: %s",
+  "jei.createdelightcore.chromeware.blueprint.hint": "Unlock this blueprint in the Cybernet using data shards"
 }

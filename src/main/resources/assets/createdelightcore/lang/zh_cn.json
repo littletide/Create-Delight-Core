@@ -1835,5 +1835,10 @@
   "item.createdelightcore.orbital_telemetry_scanner": "轨道遥测扫描仪",
   "item.createdelightcore.folded_mapping_satellite": "折叠测绘卫星",
   "item.createdelightcore.satellite_navigation_data_card": "卫星导航数据卡",
-  "itemGroup.createdelightcore.tetra_modul": "Tetra 模块"
+  "itemGroup.createdelightcore.tetra_modul": "Tetra 模块",
+  "jei.createdelightcore.chromeware.blueprint.badge.unlocked": "已解锁",
+  "jei.createdelightcore.chromeware.blueprint.badge.locked": "需蓝图",
+  "jei.createdelightcore.chromeware.blueprint.unlocked": "已在赛博网络解锁该蓝图",
+  "jei.createdelightcore.chromeware.blueprint.required": "需在赛博网络解锁蓝图：%s",
+  "jei.createdelightcore.chromeware.blueprint.hint": "使用数据碎片在赛博网络中解锁该蓝图"
 }

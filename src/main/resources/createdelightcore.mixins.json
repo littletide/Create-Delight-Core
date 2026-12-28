@@ -118,6 +118,7 @@
     "iceandfire.PixieVillagePieceMixin",
     "iceandfire.SirenEntityMixin",
     "iceandfire.SirenIslandPieceMixin",
+    "immersivechromeware.RecipeSyncIncludeLockedMixin",
     "ironsspellbooks.AlchemistCauldronQualityMixin",
     "ironsspellbooks.AlchemistRecipeQualityMixin",
     "ironsspellbooks.FireAleContainerMixin",

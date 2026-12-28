@@ -1,8 +1,12 @@
 package io.github.jasonsimpart.mixin.resourcepack;
 
 import io.github.jasonsimpart.Config;
+import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.mojang.logging.LogUtils;
 import net.minecraft.server.packs.PackResources;
 import net.minecraft.server.packs.PathPackResources;
+import org.slf4j.Logger;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -14,6 +18,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Locale;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.Consumer;
 import java.util.stream.Stream;
 
@@ -27,10 +32,34 @@ public abstract class PathPackResourcesMixin {
     private static final String NETHEREXP_NAMESPACE = "netherexp";
     private static final String CREATE_DRAGONS_PLUS_NAMESPACE = "create_dragons_plus";
     private static final ThreadLocal<PackIdentity> CDC_CURRENT_PACK = new ThreadLocal<>();
+    private static final Logger LOGGER = LogUtils.getLogger();
+    private static final AtomicBoolean CDC_LOGGED_EMPTY_LIST_RESOURCES = new AtomicBoolean();
 
     @Shadow
     @Final
     private Path root;
+
+    @WrapMethod(method = "listResources")
+    private void cdc$skipEmptyListResources(
+            net.minecraft.server.packs.PackType packType,
+            String namespace,
+            String path,
+            PackResources.ResourceOutput resourceOutput,
+            Operation<Void> original
+    ) {
+        // Callers passing an empty path make vanilla PathPackResources fail FileUtil.decomposePath("")
+        // and log "Invalid path ''" at ERROR (Fusion's ModifyVariable prints before any HEAD injector).
+        // Wrap the whole method so empty-path calls are short-circuited before other mixins run.
+        if (path.isEmpty()) {
+            if (CDC_LOGGED_EMPTY_LIST_RESOURCES.compareAndSet(false, true)) {
+                LOGGER.debug("CDC PathPackResourcesMixin skipped listResources with empty path (pack={}, type={}, namespace={})",
+                        ((PackResources) (Object) this).location().id(), packType, namespace,
+                        new Throwable("empty listResources path caller"));
+            }
+            return;
+        }
+        original.call(packType, namespace, path, resourceOutput);
+    }
 
     @Inject(method = "listResources", at = @At("HEAD"))
     private void cdc$capturePackIdentity(

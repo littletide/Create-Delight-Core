@@ -74,6 +74,7 @@ public class CDCMixinPlugin implements IMixinConfigPlugin {
             Rule.forPackage(MIXIN_ROOT + "ftbultimine.", ModIds.FTB_ULTIMINE),
             Rule.forPackage(MIXIN_ROOT + "functionalstorage.", ModIds.FUNCTIONAL_STORAGE, ModIds.QUALITY_FOOD),
             Rule.forPackage(MIXIN_ROOT + "iceandfire.", ModIds.ICE_AND_FIRE, ModIds.CURIOS),
+            Rule.forPackage(MIXIN_ROOT + "immersivechromeware.", ModIds.IMMERSIVE_CHROMEWARE),
             Rule.forPackage(MIXIN_ROOT + "ironsspellbooks.", ModIds.IRONS_SPELLBOOKS),
             Rule.forPackage(MIXIN_ROOT + "kaleidoscopetavern.", ModIds.KALEIDOSCOPE_TAVERN, ModIds.QUALITY_FOOD),
             Rule.forPackage(MIXIN_ROOT + "kaleidoscopeworldliquor.", ModIds.KALEIDOSCOPE_WORLD_LIQUOR),

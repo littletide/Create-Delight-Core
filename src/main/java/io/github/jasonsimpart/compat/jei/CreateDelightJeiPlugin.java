@@ -37,6 +37,7 @@ import mezz.jei.api.helpers.IPlatformFluidHelper;
 import mezz.jei.api.neoforge.NeoForgeTypes;
 import mezz.jei.api.recipe.RecipeType;
 import mezz.jei.api.recipe.category.IRecipeCategory;
+import mezz.jei.api.registration.IAdvancedRegistration;
 import mezz.jei.api.registration.IRecipeCatalystRegistration;
 import mezz.jei.api.registration.IRecipeCategoryRegistration;
 import mezz.jei.api.registration.IRecipeRegistration;
@@ -212,6 +213,14 @@ public final class CreateDelightJeiPlugin implements IModPlugin {
                 JeiCategorySnowmanCoolerFluid.RECIPE_TYPE);
         registration.addRecipeCatalyst(ModBlocks.PHANTOM_COMPOST.get().asItem().getDefaultInstance(),
                 PhantomCompostingCategory.RECIPE_TYPE);
+    }
+
+    @Override
+    public void registerAdvanced(IAdvancedRegistration registration) {
+        if (net.neoforged.fml.loading.FMLEnvironment.dist == net.neoforged.api.distmarker.Dist.CLIENT
+                && OptionalMods.isLoaded(ModIds.IMMERSIVE_CHROMEWARE)) {
+            ChromewareBlueprintJeiCompat.register(registration);
+        }
     }
 
     private void loadCreateCategories() {
