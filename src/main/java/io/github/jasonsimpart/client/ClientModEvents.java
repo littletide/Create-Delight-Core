@@ -3,9 +3,11 @@ package io.github.jasonsimpart.client;
 import com.simibubi.create.foundation.block.connected.SimpleCTBehaviour;
 import com.simibubi.create.foundation.data.CreateRegistrate;
 import io.github.jasonsimpart.CreateDelightCore;
+import io.github.jasonsimpart.client.entity.PhantomArrowRenderer;
 import io.github.jasonsimpart.client.tetra.TetraEnergyBarRenderer;
 import io.github.jasonsimpart.client.tetra.TetraBlackKnightStatsBars;
 import io.github.jasonsimpart.registry.ModBlocks;
+import io.github.jasonsimpart.registry.ModEntities;
 import io.github.jasonsimpart.registry.ModFluids;
 import io.github.jasonsimpart.registry.ModItems;
 import io.github.jasonsimpart.registry.ModSpriteShifts;
@@ -20,6 +22,7 @@ import net.minecraft.world.level.material.FluidState;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.neoforge.client.event.RegisterColorHandlersEvent;
+import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.RegisterItemDecorationsEvent;
 import net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions;
 import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
@@ -37,12 +40,14 @@ public final class ClientModEvents {
         modEventBus.addListener(ClientModEvents::registerBlockColors);
         modEventBus.addListener(ClientModEvents::registerItemColors);
         modEventBus.addListener(ClientModEvents::registerItemDecorations);
+        modEventBus.addListener(ClientModEvents::registerEntityRenderers);
         modEventBus.addListener(ClientModEvents::registerBlockEntityRenderers);
         modEventBus.addListener(ClientModEvents::registerMenuScreens);
         modEventBus.addListener(ClientModEvents::registerGuiLayers);
         modEventBus.addListener(ClientModEvents::registerClientReloadListeners);
         NeoForge.EVENT_BUS.addListener(QuickReloadKeyHandler::onKeyInput);
         DisabledCreativeTabsClient.register();
+        ItemUnificationClient.register();
         ChainCasingInput.register();
         NeoForge.EVENT_BUS.addListener(MigrationTooltips::append);
         NeoForge.EVENT_BUS.addListener(PackItemTooltips::append);
@@ -62,6 +67,7 @@ public final class ClientModEvents {
             // 1.20.1 的 FuelCacheClientEvents：退出时清掉燃料缓存与护目镜倒计时，避免换服后显示旧数据。
             io.github.jasonsimpart.network.ClientOrderMarketCache.clear();
             io.github.jasonsimpart.network.ClientFuelCache.COOLER_MAP.clear();
+            io.github.jasonsimpart.compat.unification.ClientItemUnificationCache.clear();
             io.github.jasonsimpart.network.ClientFuelCache.BURNER_MAP.clear();
             io.github.jasonsimpart.util.GoggleBurnTimeTicker.clear();
             if (io.github.jasonsimpart.network.ClientFuelCache.onUpdate != null) {
@@ -107,6 +113,10 @@ public final class ClientModEvents {
     private static void registerGuiLayers(net.neoforged.neoforge.client.event.RegisterGuiLayersEvent event) {
         event.registerAbove(net.neoforged.neoforge.client.gui.VanillaGuiLayers.HOTBAR,
                 CreateDelightCore.id("difficulty_hud"), DifficultyHud::render);
+    }
+
+    private static void registerEntityRenderers(EntityRenderersEvent.RegisterRenderers event) {
+        event.registerEntityRenderer(ModEntities.PHANTOM_ARROW.get(), PhantomArrowRenderer::new);
     }
 
     /** 方块实体渲染器：1.20.1 用 Registrate 的 renderer/visual 声明，1.21.1 在这里集中注册。 */

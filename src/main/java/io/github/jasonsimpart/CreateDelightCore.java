@@ -53,6 +53,7 @@ public class CreateDelightCore {
         io.github.jasonsimpart.registry.ModArmInteractionPointTypes.init(modEventBus);
         io.github.jasonsimpart.registry.ModBlockEntities.register(modEventBus);
         ModItems.register(modEventBus);
+        io.github.jasonsimpart.registry.ModEntities.register(modEventBus);
         io.github.jasonsimpart.compat.dreadsteel.DreadsteelFallback.register(modEventBus);
         ModMobEffects.register(modEventBus);
         ModSoundEvents.register(modEventBus);

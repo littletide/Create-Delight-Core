@@ -351,6 +351,44 @@ tasks.withType(JavaCompile).configureEach {
     options.compilerArgs += ['-Xlint:-removal']
 }
 
+sourceSets {
+    test {
+        compileClasspath += sourceSets.main.compileClasspath + sourceSets.main.output
+    }
+}
+
+tasks.register('itemUnificationTest', JavaExec) {
+    group = 'verification'
+    description = 'Tests OEI item unification parsing, JSON rewriting, tag migration and mixin contracts without starting Minecraft.'
+    classpath = sourceSets.main.compileClasspath + sourceSets.main.output + sourceSets.test.output
+    mainClass = 'io.github.jasonsimpart.compat.unification.ItemUnificationTest'
+    workingDir = layout.buildDirectory.dir('tmp/itemUnificationTest').get().asFile
+    systemProperty 'itemUnification.resourcesDir', file('src/main/resources').absolutePath
+    dependsOn tasks.named('testClasses')
+    doFirst {
+        workingDir.mkdirs()
+    }
+}
+
+tasks.register('tetraBatchDTest', JavaExec) {
+    group = 'verification'
+    description = 'Tests Batch D Tetra items, data JSONs, mixin contract, capability math and trait formulas without starting Minecraft.'
+    classpath = sourceSets.main.compileClasspath + sourceSets.main.output + sourceSets.test.output
+    mainClass = 'io.github.jasonsimpart.compat.tetra.TetraBatchDTest'
+    workingDir = layout.buildDirectory.dir('tmp/tetraBatchDTest').get().asFile
+    systemProperty 'tetraBatchD.resourcesDir', file('src/main/resources').absolutePath
+    systemProperty 'tetraBatchD.sourceDir', file('src/main/java').absolutePath
+    dependsOn tasks.named('testClasses')
+    doFirst {
+        workingDir.mkdirs()
+    }
+}
+
+tasks.named('test', Test) {
+    dependsOn tasks.named('itemUnificationTest')
+    dependsOn tasks.named('tetraBatchDTest')
+}
+
 // 1.20.1 移植：第三方 mod 编译依赖（jar 取自整合包 mods 目录，仅编译期使用）
 // 需要设置 packModsDir；未设置时整块跳过，并在配置阶段给出提示。
 if (packModsDir == null) {
