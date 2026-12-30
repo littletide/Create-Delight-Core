@@ -129,8 +129,6 @@
     "jei.ArcaneRecipeMixin",
     "jei.FocusedRecipesMixin",
     "jei.RecipeGuiLogicMixin",
-    "jeitetra.ImprovementDataIngredientMixin",
-    "jeitetra.ImprovementRecipeIngredientRendererMixin",
     "kaleidoscopetavern.BarrelFluidRenderMixin",
     "kaleidoscopetavern.BarrelJadeMixin",
     "kaleidoscopetavern.BarrelPourInteractionMixin",
