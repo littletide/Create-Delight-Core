@@ -3,6 +3,9 @@ package io.github.jasonsimpart;
 import io.github.jasonsimpart.compat.alexscaves.AlexCavesDimensionSpawnGuardEvents;
 import io.github.jasonsimpart.content.event.DropReportEvents;
 import io.github.jasonsimpart.compat.tetra.TetraCombatCompat;
+import io.github.jasonsimpart.compat.tetra.TetraChargeCapability;
+import io.github.jasonsimpart.compat.tetra.TetraCoreEffects;
+import io.github.jasonsimpart.compat.tetra.TetraLegacyTraits;
 import io.github.jasonsimpart.compat.iceandfire.DragonBloodCollectionCompat;
 import io.github.jasonsimpart.compat.tacz.TaczEnergyReloadCompat;
 import io.github.jasonsimpart.content.disabled.DisabledContentEvents;
@@ -52,6 +55,7 @@ public final class ModCommonEvents {
         NeoForge.EVENT_BUS.addListener(DropReportEvents::onServerTick);
         NeoForge.EVENT_BUS.addListener(io.github.jasonsimpart.content.event.LegacyStructureLoot::onLoad);
         DisabledContentEvents.register(modEventBus);
+        io.github.jasonsimpart.compat.unification.ItemUnificationEvents.register(modEventBus);
         io.github.jasonsimpart.compat.create.BasicInteractions.register();
         if (OptionalMods.isLoaded(ModIds.ALEXSMOBS)) {
             io.github.jasonsimpart.compat.alexsmobs.PackBlockInteractions.register();
@@ -76,6 +80,8 @@ public final class ModCommonEvents {
         if (OptionalMods.isLoaded(ModIds.TETRA)) {
             TetraCombatCompat.register();
             io.github.jasonsimpart.compat.tetra.TetraBlackKnightCompat.register();
+            TetraCoreEffects.register();
+            TetraLegacyTraits.register();
         }
         if (OptionalMods.isLoaded(ModIds.ICE_AND_FIRE)) {
             DragonBloodCollectionCompat.register();
@@ -91,6 +97,9 @@ public final class ModCommonEvents {
         event.registerBlockEntity(net.neoforged.neoforge.capabilities.Capabilities.ItemHandler.BLOCK,
                 io.github.jasonsimpart.registry.ModBlockEntities.LIFE_MATTER_INJECTOR.get(),
                 (blockEntity, side) -> blockEntity.getInventory());
+        if (OptionalMods.isLoaded(ModIds.TETRA)) {
+            TetraChargeCapability.register(event);
+        }
 
         // 1.20.1 用 LazyOptional#getCapability 暴露流体能力；1.21.1 改为在这里集中注册。
         event.registerBlockEntity(net.neoforged.neoforge.capabilities.Capabilities.FluidHandler.BLOCK,

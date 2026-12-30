@@ -44,6 +44,7 @@ public class CDCMixinPlugin implements IMixinConfigPlugin {
             Rule.forClass(MIXIN_ROOT + "xaero.MinimapInternetMixin", ModIds.XAERO_MINIMAP),
             Rule.forClass(MIXIN_ROOT + "xaero.WorldMapInternetMixin", ModIds.XAERO_WORLDMAP),
             Rule.forClass(MIXIN_ROOT + "minecraft.PlayerMixin", ModIds.CURIOS, ModIds.ICE_AND_FIRE, ModIds.ALEXSCAVES),
+            Rule.forPackage(MIXIN_ROOT + "tetra.", ModIds.TETRA),
             Rule.forPackage(MIXIN_ROOT + "ae2.", ModIds.AE2, ModIds.QUALITY_FOOD),
             Rule.forPackage(MIXIN_ROOT + "alexscaves.", ModIds.ALEXSCAVES),
             Rule.forPackage(MIXIN_ROOT + "alexsmobs.", ModIds.ALEXSMOBS),

@@ -16,6 +16,7 @@
     "minecraft.OEITagMirrorMixin",
     "minecraft.PlayerMixin",
     "minecraft.SimpleJsonResourceReloadListenerMixin",
+    "minecraft.TagLoaderMixin",
     "minecraft.WorldGenRegionDisabledBlockMixin",
     "ae2.CableBusContainerPonderMixin",
     "ae2.CraftingTermMenuMixin",
@@ -34,6 +35,7 @@
     "cmr.MixinSnowmanCoolerBlock",
     "cmr.MixinSnowmanCoolerBlockEntity",
     "cmr.SnowmanCoolerAccessor",
+    "minecraft.AbstractArrowAccessor",
     "collectorsreap.FruitBushBlockMixin",
     "collectorsreap.FruitBushBlockQualityMixin",
     "collectorsreap.PortobelloColonyBlockMixin",
@@ -127,8 +129,6 @@
     "jei.ArcaneRecipeMixin",
     "jei.FocusedRecipesMixin",
     "jei.RecipeGuiLogicMixin",
-    "jeitetra.ImprovementDataIngredientMixin",
-    "jeitetra.ImprovementRecipeIngredientRendererMixin",
     "kaleidoscopetavern.BarrelFluidRenderMixin",
     "kaleidoscopetavern.BarrelJadeMixin",
     "kaleidoscopetavern.BarrelPourInteractionMixin",
@@ -256,7 +256,8 @@
     "youkaishomecoming.FermentationTankQualityMixin",
     "youkaishomecoming.FluidItemInteractionQualityMixin",
     "youkaishomecoming.SakeFluidQualityMixin",
-    "youkaishomecoming.SimpleFermentationRecipeAccessor"
+    "youkaishomecoming.SimpleFermentationRecipeAccessor",
+    "tetra.CraftingEffectOutcomeDeserializerMixin"
   ],
   "client": [
     "combat.bettercombat.ShieldUseItemMixin",
@@ -270,6 +271,7 @@
     "createdieselgenerators.BulkFermenterRendererMixin",
     "lightmanscurrency.MerchantScreenMixin",
     "minecraft.CreativeModeInventoryScreenMixin",
+    "minecraft.CreativeModeTabsAccessor",
     "minecraft.CreativeTabsScreenPageMixin",
     "ratatouille.RatatouilleJeiRecipeTypeMixin",
     "waystones.WaystoneButtonMixin"
